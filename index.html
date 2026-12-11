@@ -188,6 +188,10 @@ tr.tot td{font-weight:700}
 .prof:hover .av,.prof:focus-visible .av{transform:scale(1.08);box-shadow:0 0 0 3px #f5f5f7}
 .prof:focus-visible{outline:none}
 .prof b{font-weight:600;font-size:15px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw{position:relative}
+.pen{position:absolute;top:58px;right:2px;width:32px;height:32px;border-radius:50%;border:0;background:#f5f5f7;display:grid;place-items:center;box-shadow:0 0 0 3px #000;transition:transform .2s}
+.pen svg{width:15px;height:15px}
+.pen:hover,.pen:focus-visible{transform:scale(1.12)}
 .prof .plus{background:var(--fill);font-weight:300;font-size:40px}
 .newp{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
 .newp input{min-height:50px;padding:10px 18px;border-radius:14px;border:0;background:rgba(255,255,255,.12);font-size:18px;flex:1 1 220px;max-width:340px;text-align:center}
@@ -348,6 +352,7 @@ let nick=load("dd-nick",""),myId=load("dd-id",""),myPin=load("dd-pin",""),ADMIN=
 let tab="all",crew=[],loaded=false;
 
 const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PEN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z" fill="none" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const CHEVD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const style=m=>`--c1:${m.c[0]};--c2:${m.c[1]}`;
 
@@ -406,7 +411,7 @@ function renderNext(){
 $("next").addEventListener('click',e=>{if(e.target.id=="nextbtn"){seen.add($("next").dataset.id);changed()}});
 
 function fold(s,on){s.classList.toggle('fold',on);s.querySelector('.sh').setAttribute('aria-expanded',!on)}
-let foldedOnce=false;
+let foldedOnce=false,editPic=false;
 function toggle(id){seen.has(id)?seen.delete(id):seen.add(id);changed()}
 function changed(){save("dd-seen",[...seen]);update();push()}
 $("shelves").addEventListener('click',e=>{
@@ -541,7 +546,7 @@ async function pull(){
 // ---- Who's watching ----
 let pickFor=null;
 function renderProfiles(){
-  $("profiles").innerHTML=crew.map(p=>`<button class="prof" data-id="${esc(p.id)}">${avatarHTML(p)}<b>${esc(p.name)}</b></button>`).join('')+`<button class="prof" id="addp"><span class="av plus">+</span><b>Add profile</b></button>`;
+  $("profiles").innerHTML=crew.map(p=>`<div class="pw"><button class="prof" data-id="${esc(p.id)}">${avatarHTML(p)}<b>${esc(p.name)}</b></button><button class="pen" data-id="${esc(p.id)}" aria-label="Change picture for ${esc(p.name)}">${PEN}</button></div>`).join('')+`<button class="prof" id="addp"><span class="av plus">+</span><b>Add profile</b></button>`;
 }
 function pkErr(s){$("pkerr").textContent=s||""}
 function openPicker(msg){
@@ -552,13 +557,13 @@ function openPicker(msg){
 function closePicker(){$("picker").classList.remove('on')}
 async function busyBtn(form,fn){const b=form.querySelector('[type=submit]');b.disabled=true;const t=b.textContent;b.textContent="…";try{await fn()}catch(e){pkErr("Couldn't reach the sheet. Try again.")}b.disabled=false;b.textContent=t}
 $("profiles").addEventListener('click',e=>{
-  const b=e.target.closest('.prof');if(!b)return;
-  pkErr("");
+  const b=e.target.closest('.prof,.pen');if(!b)return;
+  pkErr("");editPic=b.classList.contains('pen');
   if(b.id=="addp"){$("pinf").hidden=true;$("newp").hidden=false;$("nick").value="";$("newpin").value="";$("nick").focus();return}
   const p=crew.find(c=>c.id===b.dataset.id);if(!p)return;
-  if(isMe(p)){closePicker();return}
+  if(isMe(p)){closePicker();if(editPic)openChars();return}
   pickFor=p;$("newp").hidden=true;$("pinf").hidden=false;$("pin").value="";
-  $("pksub").textContent=`Enter the PIN for ${p.name}. First time on the new site? Pick a PIN now.`;$("pin").focus();
+  $("pksub").textContent=editPic?`Enter the PIN for ${p.name} to change the picture.`:`Enter the PIN for ${p.name}. First time on the new site? Pick a PIN now.`;$("pin").focus();
 });
 $("pinf").addEventListener('submit',e=>{e.preventDefault();if(!pickFor)return;const pin=$("pin").value.trim();
   busyBtn($("pinf"),async()=>{
@@ -568,6 +573,7 @@ $("pinf").addEventListener('submit',e=>{e.preventDefault();if(!pickFor)return;co
     seen=new Set(d.seen.filter(i=>byId[i]));
     if(same||(!nick&&!myId))for(const i of local)seen.add(i);
     setMe(d.id,d.name,pin);closePicker();changed();
+    if(editPic)openChars();
   });
 });
 $("newp").addEventListener('submit',e=>{e.preventDefault();const v=$("nick").value.trim().slice(0,24),pin=$("newpin").value.trim();
@@ -591,7 +597,8 @@ $("avatar").addEventListener('click',e=>{e.stopPropagation();if(!myId){openPicke
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))closeMenu()});
 menu.addEventListener('keydown',e=>{if(e.key=="Escape"){closeMenu();$("avatar").focus()}});
 $("mswitch").addEventListener('click',()=>{closeMenu();openPicker()});
-$("mpic").addEventListener('click',()=>{closeMenu();$("cherr").textContent="";renderChars();$("chd").classList.add('on');$("chclose").focus()});
+function openChars(){editPic=false;$("cherr").textContent="";renderChars();$("chd").classList.add('on');$("chclose").focus({preventScroll:true});$("chd").querySelector(".box").scrollTop=0}
+$("mpic").addEventListener('click',()=>{closeMenu();openChars()});
 function renderChars(){
   const owner=Object.fromEntries(crew.filter(p=>p.pic).map(p=>[p.pic,p]));
   $("cgrid").innerHTML=CHARS.map(([id,name])=>{const o=owner[id],mine=o&&isMe(o),taken=o&&!mine;
