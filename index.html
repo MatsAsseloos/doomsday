@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Doomsday Prep</title>
+<meta name="description" content="Tick off the Marvel movies and series you've seen before Avengers: Doomsday, and see how the rest of the crew is doing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--mute:#a1a1a6;--dim:#6e6e73;--glass:rgba(40,40,45,.55);--line:rgba(255,255,255,.1);--fill:rgba(255,255,255,.08);--ok:#30d158;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #0a84ff;outline-offset:3px;border-radius:10px}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.05}
+
+/* nav */
+.top{position:sticky;top:0;z-index:30;padding:10px max(16px,env(safe-area-inset-left)) 10px;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.6);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#2f6b3a,#0f2a17);display:grid;place-items:center;font-style:normal;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.tabs{display:flex;gap:2px;background:var(--fill);padding:3px;border-radius:999px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:8px 14px;min-height:36px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
+.tabs button[aria-selected=true]{background:#f5f5f7;color:#000}
+.grow{flex:1}
+.av{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+@media(max-width:700px){.top{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero .glow{position:absolute;inset:-20%;z-index:-1;background:radial-gradient(60% 60% at 75% 35%,var(--c2,#2f6b3a) 0,transparent 60%),radial-gradient(50% 70% at 10% 90%,var(--c1,#0f2a17) 0,transparent 70%);filter:blur(40px) saturate(130%);opacity:.75;transition:background 1s}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:140px;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.hero .in{max-width:1320px;margin:0 auto;padding:clamp(28px,6vw,72px) 20px 48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);font-size:14px;font-weight:600}
+.pill b{color:#ff453a}
+.hero h1{font-size:clamp(40px,7vw,80px);font-weight:800;margin:18px 0 14px;letter-spacing:-.04em}
+.hero p{color:#d2d2d7;font-size:clamp(16px,1.6vw,19px);max-width:46ch;margin:0}
+.me{display:flex;align-items:center;gap:18px;margin:26px 0 22px}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:rgba(255,255,255,.14)}
+.ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:20px}
+.me .big{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:13px;color:var(--mute);background:var(--fill);padding:4px 10px;border-radius:999px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:0;font-weight:600;font-size:15px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);transition:transform .15s,background .2s}
+.btn:hover{background:rgba(255,255,255,.22)}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:#f5f5f7;color:#000}
+.btn.pri:hover{background:#fff}
+.sync{font-size:13px;color:var(--mute);margin-top:14px;min-height:1.2em}
+.sync b{color:var(--ink)}
+
+/* up next */
+.next{justify-self:end;width:min(100%,380px)}
+.next small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:10px}
+.next .card{border-radius:18px;overflow:hidden;background:var(--glass);backdrop-filter:blur(30px);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px var(--line)}
+.next .art{aspect-ratio:16/9;position:relative;display:flex;align-items:flex-end;padding:18px}
+.next .art b{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.05;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.next .meta{padding:14px 18px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.next .meta span{color:var(--mute);font-size:14px}
+@media(max-width:820px){.next{justify-self:stretch;width:100%}}
+
+/* art */
+.art{background:radial-gradient(110% 70% at 25% 10%,var(--c2) 0,transparent 60%),radial-gradient(80% 60% at 100% 100%,color-mix(in srgb,var(--c2) 45%,transparent) 0,transparent 70%),linear-gradient(165deg,var(--c1),#050505 95%);color:#fff}
+.art::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.65));pointer-events:none}
+.art>*{position:relative}
+
+/* shelves */
+main{max-width:1320px;margin:0 auto;padding:0 20px 60px}
+.shelf{margin-top:34px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.sh h2{font-size:clamp(21px,2.4vw,26px);font-weight:700}
+.sh .c{color:var(--mute);font-size:14px;font-weight:500}
+.sh .nav{margin-left:auto;display:flex;gap:6px}
+.sh .nav button{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center}
+.sh .nav button:hover{background:rgba(255,255,255,.16)}
+.sh .nav svg{width:14px;height:14px}
+@media(hover:none){.sh .nav{display:none}}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(128px,30vw,190px);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:12px 20px 22px;margin:-12px -20px -10px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.p{scroll-snap-align:start;border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:8px;perspective:800px}
+.p .art{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,filter .3s;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.p .art::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.25),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.p .t{font-weight:800;font-size:clamp(15px,1.5vw,18px);letter-spacing:-.025em;line-height:1.08;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.p .y{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;font-weight:500}
+.p .ck{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+.p .ck svg{width:15px;height:15px;opacity:0;transition:opacity .2s}
+.p .bar{position:absolute;left:12px;right:12px;bottom:0;height:4px;border-radius:2px 2px 0 0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.p .lab{font-size:13px;color:var(--mute);padding:0 2px;display:flex;justify-content:space-between;gap:6px}
+.p .lab .w{color:var(--ok);font-weight:600}
+.p[aria-pressed=true] .ck{background:#fff;box-shadow:none;transform:scale(1.08)}
+.p[aria-pressed=true] .ck svg{opacity:1}
+.p[aria-pressed=true] .bar{transform:scaleX(1)}
+.p[aria-pressed=false] .w{display:none}
+@media(hover:hover){
+ .p:hover .art,.p:focus-visible .art{transform:scale(1.07) rotateX(var(--rx,0)) rotateY(var(--ry,0));box-shadow:0 30px 50px -18px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.2)}
+ .p:hover .art::after{opacity:1}
+}
+.p:focus-visible{outline:none}
+.p:focus-visible .art{outline:3px solid #f5f5f7;outline-offset:3px}
+.p:active .art{transform:scale(.97)}
+.hidew .p[aria-pressed=true]{display:none}
+.hidew .shelf.done{display:none}
+.alldone{display:none;color:var(--mute);padding:40px 0;text-align:center;font-size:18px}
+.hidew .alldone.on{display:block}
+
+/* crew */
+#crew{margin-top:44px}
+#crew h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+.faces{display:flex;gap:22px;overflow-x:auto;padding:16px 4px 8px;scrollbar-width:none}
+.face{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;width:84px;text-align:center}
+.face .r{position:relative;width:76px;height:76px}
+.face .r svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.face .r circle{fill:none;stroke-width:4}
+.face .r .av{position:absolute;inset:8px;width:auto;height:auto;font-size:24px}
+.face b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.face span{font-size:12px;color:var(--mute);margin-top:-6px}
+.glass{background:rgba(28,28,30,.8);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);margin-top:18px}
+.tbl{max-height:70vh;overflow:auto;border-radius:18px}
+table{border-collapse:separate;border-spacing:0;font-size:14px;width:100%}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+thead th{position:sticky;top:0;background:#1c1c1e;z-index:2;font-weight:700;font-size:13px}
+th:first-child,td:first-child{position:sticky;left:0;background:#1c1c1e;text-align:left;z-index:1;white-space:normal;min-width:11em;max-width:16em;font-weight:500}
+thead th:first-child{z-index:3}
+td:first-child span{color:var(--dim);font-size:12px}
+td.y{color:var(--ok);font-weight:800}
+tr.grp td{background:#2c2c2e;font-weight:700;font-size:13px;text-align:left;color:var(--mute)}
+tr.tot td{font-weight:700}
+.note{color:var(--mute);font-size:15px;margin:6px 0 0}
+.empty{padding:20px;color:var(--mute)}
+
+/* who's watching */
+.picker{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);display:none;place-items:center;padding:24px;overflow:auto}
+.picker.on{display:grid;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:scale(1.03)}}
+.picker .box{text-align:center;max-width:720px;width:100%}
+.picker h2{font-size:clamp(30px,5vw,46px);font-weight:800;margin-bottom:8px}
+.picker p{color:var(--mute);margin:0 0 30px}
+.profiles{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.prof{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:96px;padding:0}
+.prof .av{width:88px;height:88px;font-size:32px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.prof:hover .av,.prof:focus-visible .av{transform:scale(1.08);box-shadow:0 0 0 3px #f5f5f7}
+.prof:focus-visible{outline:none}
+.prof b{font-weight:600;font-size:15px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof .plus{background:var(--fill);font-weight:300;font-size:40px}
+.newp{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.newp input{min-height:50px;padding:10px 18px;border-radius:14px;border:0;background:rgba(255,255,255,.12);font-size:18px;flex:1 1 220px;max-width:340px;text-align:center}
+.skip{margin-top:28px;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px}
+
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);display:none;place-items:center;padding:20px}
+.dlg.on{display:grid}
+.dlg .box{background:rgba(44,44,46,.95);border-radius:18px;padding:22px;max-width:320px;text-align:center;display:grid;gap:16px}
+.dlg p{margin:0}
+.dlg .acts{justify-content:center}
+footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="top">
+  <div class="brand"><i>D</i>Doomsday Prep</div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="all" aria-selected="true">All</button>
+    <button role="tab" data-tab="movies" aria-selected="false">Movies</button>
+    <button role="tab" data-tab="tv" aria-selected="false">Series</button>
+    <button role="tab" data-tab="xm" aria-selected="false">X-Men</button>
+    <button role="tab" data-tab="crew" aria-selected="false" id="crewtab" hidden>Crew</button>
+  </div>
+  <span class="grow"></span>
+  <button class="btn" id="hidew" aria-pressed="false" style="min-height:36px;padding:6px 14px;font-size:14px">Hide watched</button>
+  <button class="av" id="avatar" aria-label="Switch profile" hidden></button>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="glow"></div>
+  <div class="in">
+    <div>
+      <span class="pill"><b>●</b><span id="countdown">Avengers: Doomsday · Dec 18</span></span>
+      <h1>Get ready for Doomsday.</h1>
+      <p>Tap every Marvel movie and series you've seen. Your crew sees how ready you are.</p>
+      <div class="me">
+        <div class="ring"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/><circle class="fg" id="ringfg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg><span id="pct">0%</span></div>
+        <div><div class="big" id="count">0 of 70 watched</div><div class="chips" id="chips"></div></div>
+      </div>
+      <div class="acts">
+        <button class="btn pri" id="copy">Copy my list</button>
+        <button class="btn" id="reset">Start over</button>
+      </div>
+      <div class="sync" id="sync"></div>
+    </div>
+    <div class="next" id="next"></div>
+  </div>
+</header>
+
+<main>
+  <div id="shelves"></div>
+  <div class="alldone" id="alldone">You've watched everything here. Ready for Doomsday.</div>
+  <section id="crew" hidden>
+    <h2>Your crew</h2>
+    <p class="note">Updates automatically as everyone taps.</p>
+    <div class="faces" id="faces"></div>
+    <div class="glass"><div class="tbl" id="tbl"></div></div>
+  </section>
+</main>
+<footer>Marvel Studios films and Disney+ series in release order, plus the earlier X-Men films. One tick per show, all seasons. Not affiliated with Marvel.</footer>
+
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkt">
+  <div class="box">
+    <h2 id="pkt">Who's watching?</h2>
+    <p id="pksub">Pick your name, or add yourself.</p>
+    <div class="profiles" id="profiles"></div>
+    <form class="newp" id="newp" hidden>
+      <input id="nick" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
+      <button class="btn pri" type="submit" style="min-height:50px">Continue</button>
+    </form>
+    <button class="skip" id="skip">Just browsing</button>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="box">
+  <p id="dlgt"><b>Start over?</b><br><span style="color:var(--mute)">All your ticks will be cleared.</span></p>
+  <div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="yes" style="background:#ff453a;color:#fff">Clear</button></div>
+</div></div>
+
+<script>
+// Google Apps Script web app URL (ends in /exec). Leave empty to run without syncing.
+const SYNC_URL = "https://script.google.com/macros/s/AKfycby0qK77KmmszWKrCEytz0o3QhATESdVSv1fjItEwQ4pE44FpHnbrDqF_g_FtgGlwM7aUQ/exec";
+{
+const C={ir:["#7a0b0f","#e0a526"],hu:["#123d1c","#6dbb3f"],th:["#101a45","#6f9cff"],ca:["#0b1f4d","#d3192f"],av:["#1c1c22","#8c96a8"],gg:["#3a0d4f","#ff7a3d"],an:["#3a0a0a","#e04646"],ds:["#2a1240","#ff9a3c"],sp:["#8a0f17","#1d4fd6"],bp:["#140b29","#9b6bff"],cm:["#0e1f4d","#f2c230"],bw:["#151515","#b31b1b"],sc:["#4b0f0f","#f0b429"],et:["#3d2a05","#f5c76b"],iw:["#2b1145","#d4a017"],eg:["#0d0d1f","#6d5cff"],dp:["#5c0008","#ff2a3d"],tb:["#1d1d1d","#c9d4c5"],ff:["#0b2a55","#7fd1ff"],wv:["#3d0b3a","#ff5fa2"],lo:["#0f2f1d","#d4af37"],wi:["#0c2d3b","#4ec5d4"],hk:["#2b1640","#b388ff"],mk:["#2a2a2a","#e8e2d0"],mm:["#5b0d2d","#ffcc33"],sh:["#1f4d1a","#c86bff"],wb:["#1a1a1a","#d94b2b"],si:["#0f2b1c","#58c98a"],x:["#122a5c","#ffd400"],ec:["#2a1608","#e07a3c"],ag:["#2a0d3a","#8a5cff"],dd:["#3d0508","#c41e2a"],ih:["#40120a","#ff6b2b"],ew:["#1a1030","#c9a24d"],mz:["#14200f","#9ac53a"],wm:["#2a1a0b","#ff8a3d"],wo:["#1a1d22","#a7b3bf"],cap4:["#0b1f4d","#e8e8e8"]};
+const GROUPS=[
+ ["Phase One","p1","movies",[["im1","Iron Man",2008,"ir"],["hulk","The Incredible Hulk",2008,"hu"],["im2","Iron Man 2",2010,"ir"],["thor1","Thor",2011,"th"],["cap1","Captain America: The First Avenger",2011,"ca"],["av1","The Avengers",2012,"av"]]],
+ ["Phase Two","p2","movies",[["im3","Iron Man 3",2013,"ir"],["thor2","Thor: The Dark World",2013,"th"],["cap2","Captain America: The Winter Soldier",2014,"ca"],["gotg1","Guardians of the Galaxy",2014,"gg"],["av2","Avengers: Age of Ultron",2015,"av"],["ant1","Ant-Man",2015,"an"]]],
+ ["Phase Three","p3","movies",[["cap3","Captain America: Civil War",2016,"ca"],["ds1","Doctor Strange",2016,"ds"],["gotg2","Guardians of the Galaxy Vol. 2",2017,"gg"],["sm1","Spider-Man: Homecoming",2017,"sp"],["thor3","Thor: Ragnarok",2017,"th"],["bp1","Black Panther",2018,"bp"],["av3","Avengers: Infinity War",2018,"iw"],["ant2","Ant-Man and the Wasp",2018,"an"],["cm1","Captain Marvel",2019,"cm"],["av4","Avengers: Endgame",2019,"eg"],["sm2","Spider-Man: Far From Home",2019,"sp"]]],
+ ["Phase Four","p4","movies",[["bw","Black Widow",2021,"bw"],["shang","Shang-Chi and the Legend of the Ten Rings",2021,"sc"],["eter","Eternals",2021,"et"],["sm3","Spider-Man: No Way Home",2021,"sp"],["ds2","Doctor Strange in the Multiverse of Madness",2022,"ds"],["thor4","Thor: Love and Thunder",2022,"th"],["bp2","Black Panther: Wakanda Forever",2022,"bp"]]],
+ ["Phase Five","p5","movies",[["ant3","Ant-Man and the Wasp: Quantumania",2023,"an"],["gotg3","Guardians of the Galaxy Vol. 3",2023,"gg"],["marvels","The Marvels",2023,"cm"],["dp3","Deadpool & Wolverine",2024,"dp"],["cap4","Captain America: Brave New World",2025,"cap4"],["tbolts","Thunderbolts*",2025,"tb"]]],
+ ["Phase Six","p6","movies",[["ff","The Fantastic Four: First Steps",2025,"ff"],["sm4","Spider-Man: Brand New Day",2026,"sp"]]],
+ ["Disney+ Series","tv","tv",[["wv","WandaVision",2021,"wv"],["fws","The Falcon and the Winter Soldier",2021,"ca"],["loki","Loki",2021,"lo"],["whatif","What If...?",2021,"wi"],["hawk","Hawkeye",2021,"hk"],["mk","Moon Knight",2022,"mk"],["msm","Ms. Marvel",2022,"mm"],["shulk","She-Hulk: Attorney at Law",2022,"sh"],["wbn","Werewolf by Night",2022,"wb"],["gotghs","The Guardians of the Galaxy Holiday Special",2022,"gg"],["si","Secret Invasion",2023,"si"],["x97","X-Men '97",2024,"x"],["echo","Echo",2024,"ec"],["agatha","Agatha All Along",2024,"ag"],["ddba","Daredevil: Born Again",2025,"dd"],["fnsm","Your Friendly Neighborhood Spider-Man",2025,"sp"],["iron","Ironheart",2025,"ih"],["eow","Eyes of Wakanda",2025,"ew"],["mz","Marvel Zombies",2025,"mz"],["wm","Wonder Man",2026,"wm"]]],
+ ["The X-Men Films","xm","xm",[["xm1","X-Men",2000,"x"],["xm2","X2",2003,"x"],["xm3","X-Men: The Last Stand",2006,"x"],["xo","X-Men Origins: Wolverine",2009,"wo"],["xfc","X-Men: First Class",2011,"x"],["wolv","The Wolverine",2013,"wo"],["xdofp","X-Men: Days of Future Past",2014,"x"],["dp1","Deadpool",2016,"dp"],["xapo","X-Men: Apocalypse",2016,"x"],["logan","Logan",2017,"wo"],["dp2","Deadpool 2",2018,"dp"],["xdp","Dark Phoenix",2019,"x"]]]
+];
+const KIND={movies:"Movie",tv:"Series",xm:"X-Men film"};
+const ALL=GROUPS.flatMap(g=>g[3].map(m=>({id:m[0],t:m[1],y:m[2],c:C[m[3]],g:g[1],k:g[2]})));
+const CATALOG=ALL.map(m=>[m.id,m.t,m.y,KIND[m.k]]);
+const byId=Object.fromEntries(ALL.map(m=>[m.id,m]));
+const ORDERED=ALL.filter(m=>m.k!="xm").map((m,i)=>[m,i]).sort((a,b)=>a[0].y-b[0].y||a[1]-b[1]).map(a=>a[0]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const avStyle=n=>`background:linear-gradient(135deg,hsl(${hue(n)} 70% 55%),hsl(${(hue(n)+40)%360} 70% 35%))`;
+const initial=n=>esc((n.trim()[0]||"?").toUpperCase());
+
+let seen=new Set(load("dd-seen",[]).filter(id=>byId[id]));
+let nick=load("dd-nick","");
+let tab="all",crew=[],loaded=false;
+
+const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV=d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d?'M6 3l5 5-5 5':'M10 3L5 8l5 5'}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const style=m=>`--c1:${m.c[0]};--c2:${m.c[1]}`;
+
+$("shelves").innerHTML=GROUPS.map(g=>`<section class="shelf" data-g="${g[1]}" data-k="${g[2]}"><div class="sh"><h2>${g[0]}</h2><span class="c"></span><div class="nav"><button data-dir="-1" aria-label="Scroll ${g[0]} left">${CHEV(0)}</button><button data-dir="1" aria-label="Scroll ${g[0]} right">${CHEV(1)}</button></div></div><div class="row">${g[3].map(r=>{const m=byId[r[0]];return `<button class="p" data-id="${m.id}" aria-pressed="false" aria-label="${esc(m.t)}, ${m.y}"><span class="art" style="${style(m)}"><span class="t">${esc(m.t)}</span><span class="y">${m.y}</span><i class="ck">${CHECK}</i><i class="bar"></i></span><span class="lab"><span class="w">Watched</span><span class="cr"></span></span></button>`}).join('')}</div></section>`).join('');
+const posters=[...document.querySelectorAll('.p')];
+const shelves=[...document.querySelectorAll('.shelf')];
+
+function update(){
+  const n=ALL.filter(m=>seen.has(m.id)).length,pct=Math.round(n/ALL.length*100);
+  $("count").textContent=`${n} of ${ALL.length} watched`;
+  $("pct").textContent=pct+"%";
+  $("ringfg").style.strokeDashoffset=226.2*(1-n/ALL.length);
+  $("chips").innerHTML=[["movies","Movies"],["tv","Series"],["xm","X-Men"]].map(([k,l])=>{const a=ALL.filter(m=>m.k==k);return `<span>${l} ${a.filter(m=>seen.has(m.id)).length}/${a.length}</span>`}).join('');
+  const others=crew.filter(p=>!isMe(p));
+  for(const p of posters){
+    const id=p.dataset.id;
+    p.setAttribute('aria-pressed',seen.has(id));
+    const k=others.filter(o=>o.seen.has(id)).length;
+    p.querySelector('.cr').textContent=others.length?`${k}/${others.length} crew`:'';
+  }
+  let anyLeft=false;
+  for(const s of shelves){
+    const ids=[...s.querySelectorAll('.p')].map(p=>p.dataset.id),w=ids.filter(i=>seen.has(i)).length;
+    s.querySelector('.c').textContent=`${w} of ${ids.length}`;
+    s.classList.toggle('done',w==ids.length);
+    const show=tab=="all"||tab==s.dataset.k;
+    s.hidden=!show;
+    if(show&&w<ids.length)anyLeft=true;
+  }
+  $("alldone").classList.toggle('on',!anyLeft&&tab!="crew");
+  renderNext();renderCrew();
+}
+
+function renderNext(){
+  const m=ORDERED.find(m=>!seen.has(m.id))||ALL.find(m=>!seen.has(m.id));
+  const hero=$("hero");
+  if(!m){hero.style.cssText="--c1:#0f2a17;--c2:#30d158";$("next").innerHTML=`<small>Up next</small><div class="card"><div class="art" style="--c1:#0f2a17;--c2:#30d158"><b>Avengers: Doomsday</b></div><div class="meta"><span>You're all caught up.</span></div></div>`;return}
+  hero.style.cssText=style(m);
+  if($("next").dataset.id===m.id)return;
+  $("next").dataset.id=m.id;
+  $("next").innerHTML=`<small>Up next</small><div class="card"><div class="art" style="${style(m)}"><b>${esc(m.t)}</b></div><div class="meta"><span>${m.y} · ${KIND[m.k]}</span><button class="btn pri" id="nextbtn" style="min-height:38px;padding:6px 16px;font-size:14px">Mark watched</button></div></div>`;
+}
+$("next").addEventListener('click',e=>{if(e.target.id=="nextbtn"){seen.add($("next").dataset.id);changed()}});
+
+function toggle(id){seen.has(id)?seen.delete(id):seen.add(id);changed()}
+function changed(){save("dd-seen",[...seen]);update();push()}
+$("shelves").addEventListener('click',e=>{
+  const nb=e.target.closest('[data-dir]');
+  if(nb){const row=nb.closest('.shelf').querySelector('.row');row.scrollBy({left:nb.dataset.dir*row.clientWidth*.8,behavior:'smooth'});return}
+  const p=e.target.closest('.p');if(p)toggle(p.dataset.id);
+});
+$("shelves").addEventListener('keydown',e=>{
+  const p=e.target.closest('.p');if(!p||(e.key!="ArrowRight"&&e.key!="ArrowLeft"))return;
+  const sib=e.key=="ArrowRight"?p.nextElementSibling:p.previousElementSibling;
+  if(sib){e.preventDefault();sib.focus();sib.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}
+});
+// tvOS-style tilt on hover
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  $("shelves").addEventListener('pointermove',e=>{
+    const a=e.target.closest('.p .art');if(!a)return;
+    const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    a.style.setProperty('--ry',((x-.5)*10)+'deg');a.style.setProperty('--rx',((.5-y)*10)+'deg');
+    a.style.setProperty('--gx',x*100+'%');a.style.setProperty('--gy',y*100+'%');
+  });
+  $("shelves").addEventListener('pointerout',e=>{const a=e.target.closest('.p .art');if(a&&!a.contains(e.relatedTarget)){a.style.setProperty('--rx','0deg');a.style.setProperty('--ry','0deg')}});
+}
+
+$("tabs").addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  tab=b.dataset.tab;
+  for(const t of document.querySelectorAll('[data-tab]'))t.setAttribute('aria-selected',t===b);
+  update();
+  const tgt=tab=="crew"?$("crew"):$("shelves");
+  if(tab!="all")tgt.scrollIntoView({behavior:'smooth'});
+});
+$("hidew").addEventListener('click',e=>{
+  const on=e.currentTarget.getAttribute('aria-pressed')!='true';
+  e.currentTarget.setAttribute('aria-pressed',on);
+  e.currentTarget.textContent=on?"Show all":"Hide watched";
+  document.body.classList.toggle('hidew',on);update();
+});
+$("copy").addEventListener('click',async e=>{
+  const need=ALL.filter(m=>!seen.has(m.id)&&m.k!="xm");
+  const txt=`Doomsday prep: I've watched ${seen.size} of ${ALL.length} Marvel movies and shows.`+(need.length?`\nStill to watch (${need.length}):\n`+need.map(m=>`- ${m.t} (${m.y})`).join('\n'):`\nAll caught up. Ready for Doomsday.`);
+  const b=e.currentTarget,old=b.textContent;
+  try{await navigator.clipboard.writeText(txt);b.textContent="Copied"}catch(err){b.textContent="Couldn't copy"}
+  setTimeout(()=>b.textContent=old,2000);
+});
+$("reset").addEventListener('click',()=>{$("dlg").classList.add('on');$("no").focus()});
+$("no").addEventListener('click',()=>$("dlg").classList.remove('on'));
+$("yes").addEventListener('click',()=>{seen.clear();changed();$("dlg").classList.remove('on')});
+$("dlg").addEventListener('keydown',e=>{if(e.key=="Escape")$("dlg").classList.remove('on')});
+
+(function countdown(){
+  const now=new Date(),d=Math.round((new Date(2026,11,18)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  $("countdown").textContent=d>1?`Avengers: Doomsday · in theaters in ${d} days`:d==1?"Avengers: Doomsday · in theaters tomorrow":d==0?"Avengers: Doomsday · in theaters today":"Avengers: Doomsday · in theaters now";
+})();
+
+// ---- Crew ----
+const isMe=p=>nick&&p.name.toLowerCase()===nick.toLowerCase();
+function renderCrew(){
+  if(!SYNC_URL)return;
+  $("crewtab").hidden=false;
+  $("crew").hidden=!(tab=="all"||tab=="crew");
+  const total=ALL.length;
+  const list=crew.map(p=>({...p,n:[...p.seen].filter(i=>byId[i]).length})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+  $("faces").innerHTML=list.length?list.map(p=>{const f=p.n/total;return `<div class="face"><div class="r"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="35" stroke="rgba(255,255,255,.12)"/><circle cx="38" cy="38" r="35" stroke="${isMe(p)?'#30d158':'#fff'}" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="${219.9*(1-f)}"/></svg><span class="av" style="${avStyle(p.name)}">${initial(p.name)}</span></div><b>${esc(p.name)}${isMe(p)?' (you)':''}</b><span>${Math.round(f*100)}% · ${p.n}</span></div>`}).join(''):`<p class="empty">${loaded?"Nobody yet. Pick a profile and start tapping.":"Loading the crew…"}</p>`;
+  if(!list.length){$("tbl").innerHTML='<p class="empty">The table fills in as people tap.</p>';return}
+  let rows='',g='';
+  for(const m of ALL){
+    if(m.g!==g){g=m.g;rows+=`<tr class="grp"><td>${GROUPS.find(x=>x[1]==g)[0]}</td><td colspan="${list.length+1}"></td></tr>`}
+    rows+=`<tr><td>${esc(m.t)} <span>${m.y}</span></td>${list.map(p=>p.seen.has(m.id)?'<td class="y">✓</td>':'<td></td>').join('')}<td>${list.filter(p=>p.seen.has(m.id)).length}/${list.length}</td></tr>`;
+  }
+  $("tbl").innerHTML=`<table><thead><tr><th>Title</th>${list.map(p=>`<th>${esc(p.name)}</th>`).join('')}<th>Seen by</th></tr></thead><tbody><tr class="tot"><td>Total</td>${list.map(p=>`<td>${p.n}/${total}</td>`).join('')}<td></td></tr>${rows}</tbody></table>`;
+}
+
+// ---- Sync ----
+function status(s){$("sync").innerHTML=s}
+function takePeople(arr){
+  if(!Array.isArray(arr))return;
+  loaded=true;
+  crew=arr.filter(p=>p&&typeof p.name=="string"&&p.name&&Array.isArray(p.seen)).map(p=>({name:p.name.slice(0,24),seen:new Set(p.seen.map(String))}));
+  update();renderProfiles();
+}
+let timer=null,busy=false,again=false;
+function push(){
+  if(!SYNC_URL||!nick)return;
+  clearTimeout(timer);status(`Saving as <b>${esc(nick)}</b>…`);
+  timer=setTimeout(send,700);
+}
+async function send(){
+  if(busy){again=true;return}
+  busy=true;
+  try{
+    const r=await fetch(SYNC_URL,{method:"POST",body:JSON.stringify({name:nick,seen:[...seen],catalog:CATALOG})});
+    const d=await r.json();if(!d.ok)throw 0;
+    takePeople(d.people);status(`Synced as <b>${esc(nick)}</b> ✓`);
+  }catch(e){status("Couldn't sync. Retrying…");clearTimeout(timer);timer=setTimeout(send,15000)}
+  busy=false;if(again){again=false;send()}
+}
+async function pull(){
+  if(!SYNC_URL||document.hidden||busy)return;
+  try{const r=await fetch(SYNC_URL);const d=await r.json();takePeople(d.people)}catch(e){}
+}
+
+// ---- Who's watching ----
+function renderProfiles(){
+  $("profiles").innerHTML=crew.map(p=>`<button class="prof" data-name="${esc(p.name)}"><span class="av" style="${avStyle(p.name)}">${initial(p.name)}</span><b>${esc(p.name)}</b></button>`).join('')+`<button class="prof" id="addp"><span class="av plus">+</span><b>Add profile</b></button>`;
+}
+function openPicker(){renderProfiles();$("newp").hidden=true;$("picker").classList.add('on');setTimeout(()=>($("profiles").querySelector('button')||$("skip")).focus(),50)}
+function closePicker(){$("picker").classList.remove('on')}
+function choose(name){
+  const p=crew.find(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(nick&&nick.toLowerCase()!==name.toLowerCase())seen=new Set(p?[...p.seen].filter(i=>byId[i]):[]);
+  else if(p)for(const i of p.seen)if(byId[i])seen.add(i);
+  nick=p?p.name:name;save("dd-nick",nick);
+  $("avatar").hidden=false;$("avatar").setAttribute('style',avStyle(nick));$("avatar").innerHTML=initial(nick);
+  closePicker();changed();
+}
+$("profiles").addEventListener('click',e=>{
+  const b=e.target.closest('.prof');if(!b)return;
+  if(b.id=="addp"){$("newp").hidden=false;$("nick").value="";$("nick").focus();return}
+  choose(b.dataset.name);
+});
+$("newp").addEventListener('submit',e=>{e.preventDefault();const v=$("nick").value.trim().slice(0,24);if(v)choose(v);else $("nick").focus()});
+$("skip").addEventListener('click',()=>{closePicker();save("dd-skip",true);status(`<button class="btn" id="signin" style="min-height:34px;padding:4px 14px;font-size:13px">Add your name to share with the crew</button>`)});
+$("sync").addEventListener('click',e=>{if(e.target.id=="signin")openPicker()});
+$("avatar").addEventListener('click',openPicker);
+$("picker").addEventListener('keydown',e=>{if(e.key=="Escape"&&nick)closePicker()});
+
+update();
+if(SYNC_URL){
+  if(nick){$("avatar").hidden=false;$("avatar").setAttribute('style',avStyle(nick));$("avatar").innerHTML=initial(nick);status(`Synced as <b>${esc(nick)}</b>`);if(seen.size)push()}
+  else if(!load("dd-skip",false))openPicker();
+  else status(`<button class="btn" id="signin" style="min-height:34px;padding:4px 14px;font-size:13px">Add your name to share with the crew</button>`);
+  pull();setInterval(pull,30000);document.addEventListener('visibilitychange',pull);
+}
+}
+</script>
+</body>
+</html>
