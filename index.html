@@ -85,17 +85,17 @@ h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.05}
 /* shelves */
 main{max-width:1320px;margin:0 auto;padding:0 20px 60px}
 .shelf{margin-top:34px}
-.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.sh{display:flex;align-items:center;gap:12px;margin:0 0 12px;width:100%;border:0;background:none;padding:6px 0;text-align:left}
 .sh h2{font-size:clamp(21px,2.4vw,26px);font-weight:700}
 .sh .c{color:var(--mute);font-size:14px;font-weight:500}
-.sh .nav{margin-left:auto;display:flex;gap:6px}
-.sh .nav button{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center}
-.sh .nav button:hover{background:rgba(255,255,255,.16)}
-.sh .nav svg{width:14px;height:14px}
-@media(hover:none){.sh .nav{display:none}}
-.row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(128px,30vw,190px);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:12px 20px 22px;margin:-12px -20px -10px;scrollbar-width:none}
-.row::-webkit-scrollbar{display:none}
-.p{scroll-snap-align:start;border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:8px;perspective:800px}
+.sh .chev{margin-left:auto;width:34px;height:34px;flex:none;border-radius:50%;background:var(--fill);display:grid;place-items:center;transition:transform .25s}
+.sh .chev svg{width:14px;height:14px}
+.sh:hover .chev{background:rgba(255,255,255,.16)}
+.shelf.fold .chev{transform:rotate(-90deg)}
+.shelf.fold .row{display:none}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:14px 10px}
+@media(min-width:700px){.row{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}}
+.p{border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:8px;perspective:800px}
 .p .art{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,filter .3s;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0))}
 .p .art::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.25),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
 .p .t{font-weight:800;font-size:clamp(15px,1.5vw,18px);letter-spacing:-.025em;line-height:1.08;text-shadow:0 2px 14px rgba(0,0,0,.6)}
@@ -116,7 +116,9 @@ main{max-width:1320px;margin:0 auto;padding:0 20px 60px}
 .art img.fit{object-fit:contain}
 .p[aria-pressed=true] .art img:not(.blur){filter:brightness(.42) saturate(.35)}
 .p[aria-pressed=true] .ck path{stroke:#fff}
-.row.wide{grid-auto-columns:clamp(230px,64vw,330px)}
+.row.wide{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media(min-width:700px){.row.wide{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+@media(max-width:699px){.p .ck{width:24px;height:24px;top:7px;right:7px}.p .ck svg{width:12px;height:12px}.p .nm{font-size:13px}.p .sub{font-size:11.5px;flex-wrap:wrap;gap:2px 6px}.p .art{border-radius:10px}}
 .wide .p .art{aspect-ratio:16/9}
 .wide .art.has{background:#000}
 .wide .art.has img:not(.blur){object-fit:contain}
@@ -314,7 +316,7 @@ let nick=load("dd-nick",""),myId=load("dd-id",""),myPin=load("dd-pin",""),ADMIN=
 let tab="all",crew=[],loaded=false;
 
 const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CHEV=d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d?'M6 3l5 5-5 5':'M10 3L5 8l5 5'}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHEVD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const style=m=>`--c1:${m.c[0]};--c2:${m.c[1]}`;
 
 function card(m,wide){
@@ -322,7 +324,7 @@ function card(m,wide){
   const im=!i?'':(wide&&!i.logo?`<img class="blur" src="${src}" alt="" loading="lazy"><img class="fit" src="${src}" alt="" loading="lazy">`:`<img src="${src}" alt="" loading="lazy" decoding="async">`);
   return `<button class="p" data-id="${m.id}" aria-pressed="false" aria-label="${esc(m.t)}, ${m.y}"><span class="art${i?' has':''}" style="${style(m)}">${im}<span class="t">${esc(m.t)}</span><span class="y">${m.y}</span><i class="ck">${CHECK}</i><i class="bar"></i></span><span class="lab"><span class="nm">${esc(m.t)}</span><span class="sub"><span>${m.y}</span><span class="w">Watched</span><span class="cr"></span></span></span></button>`;
 }
-$("shelves").innerHTML=GROUPS.map(g=>`<section class="shelf" data-g="${g[1]}" data-k="${g[2]}"><div class="sh"><h2>${g[0]}</h2><span class="c"></span><div class="nav"><button data-dir="-1" aria-label="Scroll ${g[0]} left">${CHEV(0)}</button><button data-dir="1" aria-label="Scroll ${g[0]} right">${CHEV(1)}</button></div></div><div class="row${g[2]=="tv"?" wide":""}">${g[3].map(r=>card(byId[r[0]],g[2]=="tv")).join('')}</div></section>`).join('');
+$("shelves").innerHTML=GROUPS.map(g=>`<section class="shelf" data-g="${g[1]}" data-k="${g[2]}"><button class="sh" aria-expanded="true"><h2>${g[0]}</h2><span class="c"></span><span class="chev" aria-hidden="true">${CHEVD}</span></button><div class="row${g[2]=="tv"?" wide":""}">${g[3].map(r=>card(byId[r[0]],g[2]=="tv")).join('')}</div></section>`).join('');
 // if an image fails, fall back to the coloured title card
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName!="IMG")return;const a=t.closest('.art');if(a){a.classList.remove('has');a.querySelectorAll('img').forEach(x=>x.remove())}else t.hidden=true},true);
 const posters=[...document.querySelectorAll('.p')];
@@ -350,6 +352,8 @@ function update(){
     s.hidden=!show;
     if(show&&w<ids.length)anyLeft=true;
   }
+  // fully watched phases start folded, but only on first draw so nothing folds away while ticking
+  if(!foldedOnce){foldedOnce=true;for(const s of shelves)if(s.classList.contains('done'))fold(s,true)}
   $("alldone").classList.toggle('on',!anyLeft&&tab!="crew");
   renderNext();renderCrew();
 }
@@ -369,11 +373,13 @@ function renderNext(){
 }
 $("next").addEventListener('click',e=>{if(e.target.id=="nextbtn"){seen.add($("next").dataset.id);changed()}});
 
+function fold(s,on){s.classList.toggle('fold',on);s.querySelector('.sh').setAttribute('aria-expanded',!on)}
+let foldedOnce=false;
 function toggle(id){seen.has(id)?seen.delete(id):seen.add(id);changed()}
 function changed(){save("dd-seen",[...seen]);update();push()}
 $("shelves").addEventListener('click',e=>{
-  const nb=e.target.closest('[data-dir]');
-  if(nb){const row=nb.closest('.shelf').querySelector('.row');row.scrollBy({left:nb.dataset.dir*row.clientWidth*.8,behavior:'smooth'});return}
+  const sh=e.target.closest('.sh');
+  if(sh){fold(sh.closest('.shelf'),sh.getAttribute('aria-expanded')=="true");return}
   const p=e.target.closest('.p');if(p)toggle(p.dataset.id);
 });
 $("shelves").addEventListener('keydown',e=>{
