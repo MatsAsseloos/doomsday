@@ -1,59 +1,162 @@
 // Doomsday prep: sync script for Google Sheets.
-// Paste into Extensions > Apps Script of your sheet, then Deploy > New deployment > Web app
-// (Execute as: Me, Who has access: Anyone). Put the web app URL in SYNC_URL in index.html.
+// Paste into Extensions > Apps Script of your sheet, then Deploy > Manage deployments > Edit > New version
+// (Execute as: Me, Who has access: Anyone). The web app URL stays the same.
+//
+// Every profile has a PIN. Only the person who knows a profile's PIN can change its ticks.
+// The profile named ADMIN (with its own PIN) can rename and delete profiles and reset PINs.
 //
 // Tabs it keeps:
-//   "Data"       one row per profile name (name, last update, ticked ids). Delete a row to remove someone.
+//   "Data"       one row per profile (name, last update, ticked ids, id, PIN hash). Don't edit the id/pin columns.
 //   "Crew table" titles down the side, friends across the top, a check for each title seen.
 
+const ADMIN = 'Mats';
 const RAW = 'Data';
 const TABLE = 'Crew table';
-const HEAD = ['name', 'updated', 'seen'];
+const HEAD = ['name', 'updated', 'seen', 'id', 'pin'];
 
 function doGet() {
-  return json({ ok: true, people: readPeople() });
+  return json({ ok: true, admin: ADMIN, people: readPeople() });
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(15000);
   try {
     const d = JSON.parse(e.postData.contents);
-    const name = clean(d.name);
-    if (!name) return json({ ok: false, error: 'name required' });
-    const seen = (Array.isArray(d.seen) ? d.seen : []).map(String).filter(s => /^[a-z0-9]{1,12}$/i.test(s)).slice(0, 300);
-
-    const sh = sheet(RAW, HEAD);
-    const n = sh.getLastRow() - 1;
-    const names = n > 0 ? sh.getRange(2, 1, n, 1).getDisplayValues().flat().map(s => s.toLowerCase()) : [];
-    const i = names.indexOf(name.replace(/^'/, '').toLowerCase());
-    const row = i < 0 ? sh.getLastRow() + 1 : i + 2;
-    sh.getRange(row, 1, 1, 3).setValues([[name, new Date(), seen.join(',')]]);
-
-    if (Array.isArray(d.catalog) && d.catalog.length) {
-      const cat = d.catalog.slice(0, 300).map(c => [String(c[0]), clean(c[1], 80), Number(c[2]) || '', clean(c[3], 20)]);
-      PropertiesService.getScriptProperties().setProperty('catalog', JSON.stringify(cat));
+    const rows = loadRows();
+    const res = handle(d, rows);
+    if (res.ok) {
+      if (Array.isArray(d.catalog) && d.catalog.length) {
+        const cat = d.catalog.slice(0, 300).map(c => [String(c[0]), clean(c[1], 80), Number(c[2]) || '', clean(c[3], 20)]);
+        PropertiesService.getScriptProperties().setProperty('catalog', JSON.stringify(cat));
+      }
+      if (res.dirty) buildTable();
+      delete res.dirty;
+      res.people = readPeople();
+      res.admin = ADMIN;
+    } else {
+      Utilities.sleep(1200); // slows down PIN guessing
     }
-    buildTable();
-    return json({ ok: true, people: readPeople() });
+    return json(res);
+  } catch (err) {
+    return json({ ok: false, error: 'bad request' });
   } finally {
     lock.releaseLock();
   }
 }
 
-function readPeople() {
-  const sh = sheet(RAW, HEAD);
+function handle(d, rows) {
+  const pin = String(d.pin || '');
+  const find = id => rows.find(r => r.id && r.id === String(d.id || '_'));
+  const byName = n => rows.find(r => r.name.toLowerCase() === String(n).replace(/^'/, '').toLowerCase());
+
+  if (d.action === 'create') {
+    const name = cleanName(d.name);
+    if (!name) return { ok: false, error: 'name' };
+    if (!/^\d{4,8}$/.test(pin)) return { ok: false, error: 'pin' };
+    if (byName(name)) return { ok: false, error: 'taken' };
+    const id = Utilities.getUuid().slice(0, 12);
+    writeRow(null, [name, new Date(), cleanSeen(d.seen).join(','), id, hash(id, pin)]);
+    return { ok: true, dirty: true, id: id, name: name, seen: cleanSeen(d.seen) };
+  }
+
+  if (d.action === 'login') {
+    const r = byName(String(d.name || ''));
+    if (!r) return { ok: false, error: 'gone' };
+    if (!/^\d{4,8}$/.test(pin)) return { ok: false, error: 'pin' };
+    if (!r.pin) { // old profile or reset PIN: the first PIN typed becomes the PIN
+      writeRow(r.row, [r.name, new Date(), r.seen.join(','), r.id, hash(r.id, pin)]);
+    } else if (r.pin !== hash(r.id, pin)) {
+      return { ok: false, error: 'wrong' };
+    }
+    return { ok: true, id: r.id, name: r.name, seen: r.seen };
+  }
+
+  // everything below needs a logged-in profile
+  const me = find();
+  if (!me) return { ok: false, error: 'gone' };
+  if (!me.pin || me.pin !== hash(me.id, pin)) return { ok: false, error: 'wrong' };
+
+  if (d.action === 'save') {
+    const seen = cleanSeen(d.seen);
+    writeRow(me.row, [me.name, new Date(), seen.join(','), me.id, me.pin]);
+    return { ok: true, dirty: true, name: me.name };
+  }
+
+  // admin actions
+  if (me.name.toLowerCase() !== ADMIN.toLowerCase()) return { ok: false, error: 'admin' };
+  const t = rows.find(r => r.id === String(d.target || '_'));
+  if (!t) return { ok: false, error: 'gone' };
+  if (t.id === me.id && d.action !== 'rename') return { ok: false, error: 'self' };
+
+  if (d.action === 'rename') {
+    const name = cleanName(d.newName);
+    if (!name) return { ok: false, error: 'name' };
+    if (t.id === me.id) return { ok: false, error: 'self' };
+    if (name.replace(/^'/, '').toLowerCase() === ADMIN.toLowerCase()) return { ok: false, error: 'taken' };
+    const other = byName(name);
+    if (other && other.id !== t.id) return { ok: false, error: 'taken' };
+    writeRow(t.row, [name, t.updated, t.seen.join(','), t.id, t.pin]);
+    return { ok: true, dirty: true, name: me.name };
+  }
+  if (d.action === 'resetpin') {
+    writeRow(t.row, [t.name, t.updated, t.seen.join(','), t.id, '']);
+    return { ok: true, name: me.name };
+  }
+  if (d.action === 'delete') {
+    sheet().deleteRow(t.row);
+    return { ok: true, dirty: true, name: me.name };
+  }
+  return { ok: false, error: 'action' };
+}
+
+// ---- storage ----
+function sheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(RAW);
+  if (!sh) { sh = ss.insertSheet(RAW); sh.appendRow(HEAD); }
+  if (sh.getRange(1, 4).getValue() !== 'id') sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
+  return sh;
+}
+
+function loadRows() {
+  const sh = sheet();
   const n = sh.getLastRow() - 1;
   if (n < 1) return [];
-  return sh.getRange(2, 1, n, 3).getDisplayValues()
-    .filter(r => r[0])
-    .map(r => ({ name: r[0], seen: String(r[2] || '').split(',').filter(Boolean) }));
+  const vals = sh.getRange(2, 1, n, HEAD.length).getValues();
+  const out = [];
+  vals.forEach((v, i) => {
+    if (!String(v[0]).trim()) return;
+    let id = String(v[3] || '');
+    if (!id) { id = Utilities.getUuid().slice(0, 12); sh.getRange(i + 2, 4).setValue(id); }
+    out.push({ row: i + 2, name: String(v[0]).replace(/^'/, ''), updated: v[1], seen: String(v[2] || '').split(',').filter(Boolean), id: id, pin: String(v[4] || '') });
+  });
+  return out;
+}
+
+function writeRow(row, vals) {
+  const sh = sheet();
+  if (!row) row = sh.getLastRow() + 1;
+  vals[0] = clean(vals[0], 24);
+  sh.getRange(row, 1, 1, HEAD.length).setValues([vals]);
+}
+
+function readPeople() {
+  return loadRows().map(r => ({ id: r.id, name: r.name, seen: r.seen }));
+}
+
+function hash(id, pin) {
+  const props = PropertiesService.getScriptProperties();
+  let salt = props.getProperty('salt');
+  if (!salt) { salt = Utilities.getUuid(); props.setProperty('salt', salt); }
+  return 'h' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + id + '|' + pin).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
 
 function buildTable() {
   const cat = JSON.parse(PropertiesService.getScriptProperties().getProperty('catalog') || '[]');
   const people = readPeople().sort((a, b) => b.seen.length - a.seen.length);
-  const sh = sheet(TABLE, []);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(TABLE) || ss.insertSheet(TABLE);
   sh.clear();
   if (!cat.length) return;
   const head = ['Title', 'Year', 'Type'].concat(people.map(p => p.name), ['Seen by']);
@@ -71,16 +174,13 @@ function buildTable() {
   sh.autoResizeColumn(1);
 }
 
-function sheet(name, header) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    if (header.length) sh.appendRow(header);
-  }
-  return sh;
+// ---- input cleaning ----
+function cleanSeen(a) {
+  return (Array.isArray(a) ? a : []).map(String).filter(s => /^[a-z0-9]{1,12}$/i.test(s)).slice(0, 300);
 }
-
+function cleanName(v) {
+  return clean(v, 24);
+}
 // Text only, short, and never read by Sheets as a formula.
 function clean(v, max) {
   let s = String(v == null ? '' : v).replace(/[\r\n\t]/g, ' ').trim().slice(0, max || 24);

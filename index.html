@@ -184,6 +184,15 @@ tr.tot td{font-weight:700}
 .dlg .box{background:rgba(44,44,46,.95);border-radius:18px;padding:22px;max-width:320px;text-align:center;display:grid;gap:16px}
 .dlg p{margin:0}
 .dlg .acts{justify-content:center}
+.err,.picker .err{color:#ff6961;min-height:1.2em;margin:14px 0 0;font-size:14px}
+#admerr{color:var(--mute)}
+.dim{color:var(--mute);font-size:14px}
+.dlg .box.wide{max-width:560px;width:100%;text-align:left;max-height:85vh;overflow:auto}
+.arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.arow input{flex:1 1 140px;min-height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.1);padding:6px 12px}
+.arow .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.btn.red{background:#ff453a;color:#fff}
+.btn:disabled{opacity:.5}
 footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
@@ -230,7 +239,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
   <div class="alldone" id="alldone">You've watched everything here. Ready for Doomsday.</div>
   <section id="crew" hidden>
     <h2>Your crew</h2>
-    <p class="note">Updates automatically as everyone taps.</p>
+    <p class="note">Updates automatically as everyone taps. <button class="btn" id="manage" hidden style="min-height:34px;padding:4px 14px;font-size:13px;margin-left:6px">Manage profiles</button></p>
     <div class="faces" id="faces"></div>
     <div class="glass"><div class="tbl" id="tbl"></div></div>
   </section>
@@ -244,8 +253,14 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
     <div class="profiles" id="profiles"></div>
     <form class="newp" id="newp" hidden>
       <input id="nick" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
+      <input id="newpin" type="password" inputmode="numeric" maxlength="8" placeholder="Pick a PIN (4-8 digits)" autocomplete="new-password" aria-label="Pick a PIN, 4 to 8 digits">
       <button class="btn pri" type="submit" style="min-height:50px">Continue</button>
     </form>
+    <form class="newp" id="pinf" hidden>
+      <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="current-password" aria-label="PIN">
+      <button class="btn pri" type="submit" style="min-height:50px">Continue</button>
+    </form>
+    <p class="err" id="pkerr" role="alert"></p>
     <button class="skip" id="skip">Just browsing</button>
   </div>
 </div>
@@ -253,6 +268,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="box">
   <p id="dlgt"><b>Start over?</b><br><span style="color:var(--mute)">All your ticks will be cleared.</span></p>
   <div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="yes" style="background:#ff453a;color:#fff">Clear</button></div>
+</div></div>
+
+<div class="dlg" id="adm" role="dialog" aria-modal="true" aria-labelledby="admt"><div class="box wide">
+  <p id="admt"><b>Manage profiles</b><br><span class="dim">Rename or delete a profile, or reset a PIN when someone forgets it.</span></p>
+  <div id="admlist"></div>
+  <p class="err" id="admerr" role="status"></p>
+  <div class="acts"><button class="btn pri" id="admclose">Done</button></div>
 </div></div>
 
 <script>
@@ -287,7 +309,7 @@ const avStyle=n=>`background:linear-gradient(135deg,hsl(${hue(n)} 70% 55%),hsl($
 const initial=n=>esc((n.trim()[0]||"?").toUpperCase());
 
 let seen=new Set(load("dd-seen",[]).filter(id=>byId[id]));
-let nick=load("dd-nick","");
+let nick=load("dd-nick",""),myId=load("dd-id",""),myPin=load("dd-pin",""),ADMIN="Mats";
 let tab="all",crew=[],loaded=false;
 
 const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -401,11 +423,13 @@ $("dlg").addEventListener('keydown',e=>{if(e.key=="Escape")$("dlg").classList.re
 })();
 
 // ---- Crew ----
-const isMe=p=>nick&&p.name.toLowerCase()===nick.toLowerCase();
+const isMe=p=>myId&&p.id===myId;
+const isAdmin=()=>myId&&nick&&nick.toLowerCase()===ADMIN.toLowerCase();
 function renderCrew(){
   if(!SYNC_URL)return;
   $("crewtab").hidden=false;
   $("crew").hidden=!(tab=="all"||tab=="crew");
+  $("manage").hidden=!isAdmin();
   const total=ALL.length;
   const list=crew.map(p=>({...p,n:[...p.seen].filter(i=>byId[i]).length})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
   $("faces").innerHTML=list.length?list.map(p=>{const f=p.n/total;return `<div class="face"><div class="r"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="35" stroke="rgba(255,255,255,.12)"/><circle cx="38" cy="38" r="35" stroke="${isMe(p)?'#30d158':'#fff'}" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="${219.9*(1-f)}"/></svg><span class="av" style="${avStyle(p.name)}">${initial(p.name)}</span></div><b>${esc(p.name)}${isMe(p)?' (you)':''}</b><span>${Math.round(f*100)}% · ${p.n}</span></div>`}).join(''):`<p class="empty">${loaded?"Nobody yet. Pick a profile and start tapping.":"Loading the crew…"}</p>`;
@@ -416,19 +440,41 @@ function renderCrew(){
     rows+=`<tr><td>${esc(m.t)} <span>${m.y}</span></td>${list.map(p=>p.seen.has(m.id)?'<td class="y">✓</td>':'<td></td>').join('')}<td>${list.filter(p=>p.seen.has(m.id)).length}/${list.length}</td></tr>`;
   }
   $("tbl").innerHTML=`<table><thead><tr><th>Title</th>${list.map(p=>`<th>${esc(p.name)}</th>`).join('')}<th>Seen by</th></tr></thead><tbody><tr class="tot"><td>Total</td>${list.map(p=>`<td>${p.n}/${total}</td>`).join('')}<td></td></tr>${rows}</tbody></table>`;
+  if($("adm").classList.contains('on'))renderAdmin();
 }
 
 // ---- Sync ----
+const ERR={wrong:"Wrong PIN.",taken:"That name is already taken.",pin:"Use 4 to 8 digits for your PIN.",name:"Type a name.",gone:"That profile doesn't exist anymore.",admin:"Only "+ADMIN+" can do that.",self:"You can't do that to your own profile.","bad request":"Something went wrong. Try again."};
 function status(s){$("sync").innerHTML=s}
+async function api(body){
+  const r=await fetch(SYNC_URL,{method:"POST",body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.ok&&d.people)takePeople(d.people);
+  if(d.admin)ADMIN=d.admin;
+  return d;
+}
 function takePeople(arr){
   if(!Array.isArray(arr))return;
   loaded=true;
-  crew=arr.filter(p=>p&&typeof p.name=="string"&&p.name&&Array.isArray(p.seen)).map(p=>({name:p.name.slice(0,24),seen:new Set(p.seen.map(String))}));
+  crew=arr.filter(p=>p&&typeof p.name=="string"&&p.name&&Array.isArray(p.seen)).map(p=>({id:String(p.id||""),name:p.name.slice(0,24),seen:new Set(p.seen.map(String))}));
+  if(myId){
+    const me=crew.find(p=>p.id===myId);
+    if(!me&&!creating){logout("Your profile was removed.");return}
+    if(me&&me.name!==nick)setMe(myId,me.name,myPin);
+  }
   update();renderProfiles();
 }
-let timer=null,busy=false,again=false;
+function setMe(id,name,pin){
+  myId=id;nick=name;myPin=pin;save("dd-id",id);save("dd-nick",name);save("dd-pin",pin);
+  $("avatar").hidden=false;$("avatar").setAttribute('style',avStyle(nick));$("avatar").innerHTML=initial(nick);
+}
+function logout(msg){
+  myId="";myPin="";nick="";save("dd-id","");save("dd-pin","");save("dd-nick","");
+  $("avatar").hidden=true;status(msg);update();openPicker(msg);
+}
+let timer=null,busy=false,again=false,creating=false;
 function push(){
-  if(!SYNC_URL||!nick)return;
+  if(!SYNC_URL||!myId)return;
   clearTimeout(timer);status(`Saving as <b>${esc(nick)}</b>…`);
   timer=setTimeout(send,700);
 }
@@ -436,45 +482,92 @@ async function send(){
   if(busy){again=true;return}
   busy=true;
   try{
-    const r=await fetch(SYNC_URL,{method:"POST",body:JSON.stringify({name:nick,seen:[...seen],catalog:CATALOG})});
-    const d=await r.json();if(!d.ok)throw 0;
-    takePeople(d.people);status(`Synced as <b>${esc(nick)}</b> ✓`);
+    const d=await api({action:"save",id:myId,pin:myPin,seen:[...seen],catalog:CATALOG});
+    if(!d.ok){if(d.error=="wrong"||d.error=="gone"){busy=false;logout(d.error=="gone"?"Your profile was removed.":"Your PIN was reset. Log in again with a new PIN.");return}throw 0}
+    status(`Synced as <b>${esc(nick)}</b> ✓`);
   }catch(e){status("Couldn't sync. Retrying…");clearTimeout(timer);timer=setTimeout(send,15000)}
   busy=false;if(again){again=false;send()}
 }
 async function pull(){
   if(!SYNC_URL||document.hidden||busy)return;
-  try{const r=await fetch(SYNC_URL);const d=await r.json();takePeople(d.people)}catch(e){}
+  try{const r=await fetch(SYNC_URL);const d=await r.json();if(d.admin)ADMIN=d.admin;takePeople(d.people)}catch(e){}
 }
 
 // ---- Who's watching ----
+let pickFor=null;
 function renderProfiles(){
-  $("profiles").innerHTML=crew.map(p=>`<button class="prof" data-name="${esc(p.name)}"><span class="av" style="${avStyle(p.name)}">${initial(p.name)}</span><b>${esc(p.name)}</b></button>`).join('')+`<button class="prof" id="addp"><span class="av plus">+</span><b>Add profile</b></button>`;
+  $("profiles").innerHTML=crew.map(p=>`<button class="prof" data-id="${esc(p.id)}"><span class="av" style="${avStyle(p.name)}">${initial(p.name)}</span><b>${esc(p.name)}</b></button>`).join('')+`<button class="prof" id="addp"><span class="av plus">+</span><b>Add profile</b></button>`;
 }
-function openPicker(){renderProfiles();$("newp").hidden=true;$("picker").classList.add('on');setTimeout(()=>($("profiles").querySelector('button')||$("skip")).focus(),50)}
+function pkErr(s){$("pkerr").textContent=s||""}
+function openPicker(msg){
+  renderProfiles();$("newp").hidden=true;$("pinf").hidden=true;pickFor=null;
+  $("pksub").textContent="Pick your name, or add yourself.";pkErr(typeof msg=="string"?msg:"");
+  $("picker").classList.add('on');setTimeout(()=>($("profiles").querySelector('button')||$("skip")).focus(),50);
+}
 function closePicker(){$("picker").classList.remove('on')}
-function choose(name){
-  const p=crew.find(c=>c.name.toLowerCase()===name.toLowerCase());
-  if(nick&&nick.toLowerCase()!==name.toLowerCase())seen=new Set(p?[...p.seen].filter(i=>byId[i]):[]);
-  else if(p)for(const i of p.seen)if(byId[i])seen.add(i);
-  nick=p?p.name:name;save("dd-nick",nick);
-  $("avatar").hidden=false;$("avatar").setAttribute('style',avStyle(nick));$("avatar").innerHTML=initial(nick);
-  closePicker();changed();
-}
+async function busyBtn(form,fn){const b=form.querySelector('[type=submit]');b.disabled=true;const t=b.textContent;b.textContent="…";try{await fn()}catch(e){pkErr("Couldn't reach the sheet. Try again.")}b.disabled=false;b.textContent=t}
 $("profiles").addEventListener('click',e=>{
   const b=e.target.closest('.prof');if(!b)return;
-  if(b.id=="addp"){$("newp").hidden=false;$("nick").value="";$("nick").focus();return}
-  choose(b.dataset.name);
+  pkErr("");
+  if(b.id=="addp"){$("pinf").hidden=true;$("newp").hidden=false;$("nick").value="";$("newpin").value="";$("nick").focus();return}
+  const p=crew.find(c=>c.id===b.dataset.id);if(!p)return;
+  if(isMe(p)){closePicker();return}
+  pickFor=p;$("newp").hidden=true;$("pinf").hidden=false;$("pin").value="";
+  $("pksub").textContent=`Enter the PIN for ${p.name}. First time on the new site? Pick a PIN now.`;$("pin").focus();
 });
-$("newp").addEventListener('submit',e=>{e.preventDefault();const v=$("nick").value.trim().slice(0,24);if(v)choose(v);else $("nick").focus()});
-$("skip").addEventListener('click',()=>{closePicker();save("dd-skip",true);status(`<button class="btn" id="signin" style="min-height:34px;padding:4px 14px;font-size:13px">Add your name to share with the crew</button>`)});
+$("pinf").addEventListener('submit',e=>{e.preventDefault();if(!pickFor)return;const pin=$("pin").value.trim();
+  busyBtn($("pinf"),async()=>{
+    const d=await api({action:"login",name:pickFor.name,pin});
+    if(!d.ok){pkErr(ERR[d.error]||ERR["bad request"]);$("pin").select();return}
+    const local=[...seen],same=nick&&nick.toLowerCase()===d.name.toLowerCase();
+    seen=new Set(d.seen.filter(i=>byId[i]));
+    if(same||(!nick&&!myId))for(const i of local)seen.add(i);
+    setMe(d.id,d.name,pin);closePicker();changed();
+  });
+});
+$("newp").addEventListener('submit',e=>{e.preventDefault();const v=$("nick").value.trim().slice(0,24),pin=$("newpin").value.trim();
+  if(!v){$("nick").focus();return}
+  if(!/^\d{4,8}$/.test(pin)){pkErr(ERR.pin);$("newpin").focus();return}
+  busyBtn($("newp"),async()=>{
+    if(myId)seen=new Set();
+    creating=true;
+    const d=await api({action:"create",name:v,pin,seen:[...seen],catalog:CATALOG});
+    creating=false;
+    if(!d.ok){pkErr(ERR[d.error]||ERR["bad request"]);return}
+    setMe(d.id,d.name,pin);closePicker();changed();
+  });
+});
+$("skip").addEventListener('click',()=>{closePicker();save("dd-skip",true);if(!myId)status(`<button class="btn" id="signin" style="min-height:34px;padding:4px 14px;font-size:13px">Add your name to share with the crew</button>`)});
 $("sync").addEventListener('click',e=>{if(e.target.id=="signin")openPicker()});
-$("avatar").addEventListener('click',openPicker);
-$("picker").addEventListener('keydown',e=>{if(e.key=="Escape"&&nick)closePicker()});
+$("avatar").addEventListener('click',()=>openPicker());
+$("picker").addEventListener('keydown',e=>{if(e.key=="Escape"&&myId)closePicker()});
+
+// ---- Admin ----
+function renderAdmin(){
+  $("admlist").innerHTML=crew.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>isMe(p)
+    ?`<div class="arow"><b>${esc(p.name)}</b><span class="dim">(you)</span></div>`
+    :`<div class="arow" data-id="${esc(p.id)}"><input value="${esc(p.name)}" maxlength="24" aria-label="Name for ${esc(p.name)}"><button class="btn" data-a="rename">Rename</button><button class="btn" data-a="resetpin">Reset PIN</button><button class="btn red" data-a="delete">Delete</button></div>`).join('')||'<p class="dim">No profiles yet.</p>';
+}
+$("manage").addEventListener('click',()=>{$("admerr").textContent="";renderAdmin();$("adm").classList.add('on');$("admclose").focus()});
+$("admclose").addEventListener('click',()=>$("adm").classList.remove('on'));
+$("adm").addEventListener('keydown',e=>{if(e.key=="Escape")$("adm").classList.remove('on')});
+$("admlist").addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const row=b.closest('.arow'),target=row.dataset.id,a=b.dataset.a,p=crew.find(c=>c.id===target);
+  if(a=="delete"&&b.dataset.sure!="1"){b.dataset.sure="1";b.textContent="Sure?";setTimeout(()=>{b.dataset.sure="";b.textContent="Delete"},3000);return}
+  b.disabled=true;$("admerr").textContent="";
+  try{
+    const d=await api({action:a,id:myId,pin:myPin,target,newName:row.querySelector('input').value.trim()});
+    if(!d.ok){$("admerr").textContent=ERR[d.error]||ERR["bad request"];b.disabled=false;return}
+    $("admerr").textContent=a=="resetpin"?`${p?p.name:"They"} can now log in and choose a new PIN.`:a=="delete"?`${p?p.name:"Profile"} deleted.`:"Renamed.";
+    renderAdmin();
+  }catch(err){$("admerr").textContent="Couldn't reach the sheet. Try again.";b.disabled=false}
+});
 
 update();
 if(SYNC_URL){
-  if(nick){$("avatar").hidden=false;$("avatar").setAttribute('style',avStyle(nick));$("avatar").innerHTML=initial(nick);status(`Synced as <b>${esc(nick)}</b>`);if(seen.size)push()}
+  if(myId&&nick){setMe(myId,nick,myPin);status(`Synced as <b>${esc(nick)}</b>`);if(seen.size)push()}
+  else if(nick){status("Log in with a PIN to keep syncing.");openPicker("New: profiles now have a PIN. Pick your name and choose one.")}
   else if(!load("dd-skip",false))openPicker();
   else status(`<button class="btn" id="signin" style="min-height:34px;padding:4px 14px;font-size:13px">Add your name to share with the crew</button>`);
   pull();setInterval(pull,30000);document.addEventListener('visibilitychange',pull);
