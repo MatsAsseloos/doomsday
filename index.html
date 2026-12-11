@@ -70,6 +70,12 @@ h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.05}
 .next .meta{padding:14px 18px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .next .meta span{color:var(--mute);font-size:14px}
 @media(max-width:820px){.next{justify-self:stretch;width:100%}}
+.next .duo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:14px;align-items:center}
+.next .duo img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.9)}
+.next .ni{display:grid;gap:8px;justify-items:start}
+.next .ni b{font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.025em;line-height:1.08}
+.next .ni span{color:var(--mute);font-size:14px}
+.hero .bd{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;z-index:-2;filter:blur(60px) saturate(150%);opacity:.45}
 
 /* art */
 .art{background:radial-gradient(110% 70% at 25% 10%,var(--c2) 0,transparent 60%),radial-gradient(80% 60% at 100% 100%,color-mix(in srgb,var(--c2) 45%,transparent) 0,transparent 70%),linear-gradient(165deg,var(--c1),#050505 95%);color:#fff}
@@ -97,9 +103,24 @@ main{max-width:1320px;margin:0 auto;padding:0 20px 60px}
 .p .ck{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s}
 .p .ck svg{width:15px;height:15px;opacity:0;transition:opacity .2s}
 .p .bar{position:absolute;left:12px;right:12px;bottom:0;height:4px;border-radius:2px 2px 0 0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s}
-.p .lab{font-size:13px;color:var(--mute);padding:0 2px;display:flex;justify-content:space-between;gap:6px}
+.p .lab{padding:0 2px;display:grid;gap:2px}
+.p .nm{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p .sub{display:flex;gap:8px;font-size:12.5px;color:var(--mute)}
+.p .sub .cr{margin-left:auto}
 .p .lab .w{color:var(--ok);font-weight:600}
-.p[aria-pressed=true] .ck{background:#fff;box-shadow:none;transform:scale(1.08)}
+/* real artwork */
+.p .art img,.next .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:filter .35s}
+.art.has .t,.art.has .y{display:none}
+.art.has::before{background:linear-gradient(rgba(0,0,0,.25),transparent 30%)}
+.art .blur{filter:blur(16px) brightness(.55);transform:scale(1.25)}
+.art img.fit{object-fit:contain}
+.p[aria-pressed=true] .art img:not(.blur){filter:brightness(.42) saturate(.35)}
+.p[aria-pressed=true] .ck path{stroke:#fff}
+.row.wide{grid-auto-columns:clamp(230px,64vw,330px)}
+.wide .p .art{aspect-ratio:16/9}
+.wide .art.has{background:#000}
+.wide .art.has img:not(.blur){object-fit:contain}
+.p[aria-pressed=true] .ck{background:var(--ok);box-shadow:none;transform:scale(1.08)}
 .p[aria-pressed=true] .ck svg{opacity:1}
 .p[aria-pressed=true] .bar{transform:scaleX(1)}
 .p[aria-pressed=false] .w{display:none}
@@ -183,6 +204,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
 </nav>
 
 <header class="hero" id="hero">
+  <img class="bd" id="bd" alt="" hidden>
   <div class="glow"></div>
   <div class="in">
     <div>
@@ -213,7 +235,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
     <div class="glass"><div class="tbl" id="tbl"></div></div>
   </section>
 </main>
-<footer>Marvel Studios films and Disney+ series in release order, plus the earlier X-Men films. One tick per show, all seasons. Not affiliated with Marvel.</footer>
+<footer>Marvel Studios films and Disney+ series in release order, plus the earlier X-Men films. One tick per show, all seasons. Artwork via Wikipedia. Not affiliated with Marvel.</footer>
 
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkt">
   <div class="box">
@@ -237,7 +259,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
 // Google Apps Script web app URL (ends in /exec). Leave empty to run without syncing.
 const SYNC_URL = "https://script.google.com/macros/s/AKfycby0qK77KmmszWKrCEytz0o3QhATESdVSv1fjItEwQ4pE44FpHnbrDqF_g_FtgGlwM7aUQ/exec";
 {
-const C={ir:["#7a0b0f","#e0a526"],hu:["#123d1c","#6dbb3f"],th:["#101a45","#6f9cff"],ca:["#0b1f4d","#d3192f"],av:["#1c1c22","#8c96a8"],gg:["#3a0d4f","#ff7a3d"],an:["#3a0a0a","#e04646"],ds:["#2a1240","#ff9a3c"],sp:["#8a0f17","#1d4fd6"],bp:["#140b29","#9b6bff"],cm:["#0e1f4d","#f2c230"],bw:["#151515","#b31b1b"],sc:["#4b0f0f","#f0b429"],et:["#3d2a05","#f5c76b"],iw:["#2b1145","#d4a017"],eg:["#0d0d1f","#6d5cff"],dp:["#5c0008","#ff2a3d"],tb:["#1d1d1d","#c9d4c5"],ff:["#0b2a55","#7fd1ff"],wv:["#3d0b3a","#ff5fa2"],lo:["#0f2f1d","#d4af37"],wi:["#0c2d3b","#4ec5d4"],hk:["#2b1640","#b388ff"],mk:["#2a2a2a","#e8e2d0"],mm:["#5b0d2d","#ffcc33"],sh:["#1f4d1a","#c86bff"],wb:["#1a1a1a","#d94b2b"],si:["#0f2b1c","#58c98a"],x:["#122a5c","#ffd400"],ec:["#2a1608","#e07a3c"],ag:["#2a0d3a","#8a5cff"],dd:["#3d0508","#c41e2a"],ih:["#40120a","#ff6b2b"],ew:["#1a1030","#c9a24d"],mz:["#14200f","#9ac53a"],wm:["#2a1a0b","#ff8a3d"],wo:["#1a1d22","#a7b3bf"],cap4:["#0b1f4d","#e8e8e8"]};
+const C={ir:["#7a0b0f","#e0a526"],hu:["#123d1c","#6dbb3f"],th:["#101a45","#6f9cff"],ca:["#0b1f4d","#d3192f"],av:["#1c1c22","#8c96a8"],gg:["#3a0d4f","#ff7a3d"],an:["#3a0a0a","#e04646"],ds:["#2a1240","#ff9a3c"],sp:["#8a0f17","#1d4fd6"],bp:["#140b29","#9b6bff"],cm:["#0e1f4d","#f2c230"],bw:["#151515","#b31b1b"],sc:["#4b0f0f","#f0b429"],et:["#3d2a05","#f5c76b"],iw:["#2b1145","#d4a017"],eg:["#0d0d1f","#6d5cff"],dp:["#5c0008","#ff2a3d"],tb:["#1d1d1d","#c9d4c5"],ff:["#0b2a55","#7fd1ff"],wv:["#3d0b3a","#ff5fa2"],lo:["#0f2f1d","#d4af37"],wi:["#0c2d3b","#4ec5d4"],hk:["#2b1640","#b388ff"],mk:["#2a2a2a","#e8e2d0"],mm:["#5b0d2d","#ffcc33"],sh:["#1f4d1a","#c86bff"],wb:["#1a1a1a","#d94b2b"],si:["#0f2b1c","#58c98a"],x:["#122a5c","#ffd400"],ec:["#2a1608","#e07a3c"],ag:["#2a0d3a","#8a5cff"],dd:["#3d0508","#c41e2a"],ih:["#40120a","#ff6b2b"],ew:["#1a1030","#c9a24d"],mz:["#14200f","#9ac53a"],wm:["#2a1a0b","#ff8a3d"],wo:["#1a1d22","#a7b3bf"],vq:["#3a0b0b","#e8463a"],cap4:["#0b1f4d","#e8e8e8"]};
 const GROUPS=[
  ["Phase One","p1","movies",[["im1","Iron Man",2008,"ir"],["hulk","The Incredible Hulk",2008,"hu"],["im2","Iron Man 2",2010,"ir"],["thor1","Thor",2011,"th"],["cap1","Captain America: The First Avenger",2011,"ca"],["av1","The Avengers",2012,"av"]]],
  ["Phase Two","p2","movies",[["im3","Iron Man 3",2013,"ir"],["thor2","Thor: The Dark World",2013,"th"],["cap2","Captain America: The Winter Soldier",2014,"ca"],["gotg1","Guardians of the Galaxy",2014,"gg"],["av2","Avengers: Age of Ultron",2015,"av"],["ant1","Ant-Man",2015,"an"]]],
@@ -245,9 +267,12 @@ const GROUPS=[
  ["Phase Four","p4","movies",[["bw","Black Widow",2021,"bw"],["shang","Shang-Chi and the Legend of the Ten Rings",2021,"sc"],["eter","Eternals",2021,"et"],["sm3","Spider-Man: No Way Home",2021,"sp"],["ds2","Doctor Strange in the Multiverse of Madness",2022,"ds"],["thor4","Thor: Love and Thunder",2022,"th"],["bp2","Black Panther: Wakanda Forever",2022,"bp"]]],
  ["Phase Five","p5","movies",[["ant3","Ant-Man and the Wasp: Quantumania",2023,"an"],["gotg3","Guardians of the Galaxy Vol. 3",2023,"gg"],["marvels","The Marvels",2023,"cm"],["dp3","Deadpool & Wolverine",2024,"dp"],["cap4","Captain America: Brave New World",2025,"cap4"],["tbolts","Thunderbolts*",2025,"tb"]]],
  ["Phase Six","p6","movies",[["ff","The Fantastic Four: First Steps",2025,"ff"],["sm4","Spider-Man: Brand New Day",2026,"sp"]]],
- ["Disney+ Series","tv","tv",[["wv","WandaVision",2021,"wv"],["fws","The Falcon and the Winter Soldier",2021,"ca"],["loki","Loki",2021,"lo"],["whatif","What If...?",2021,"wi"],["hawk","Hawkeye",2021,"hk"],["mk","Moon Knight",2022,"mk"],["msm","Ms. Marvel",2022,"mm"],["shulk","She-Hulk: Attorney at Law",2022,"sh"],["wbn","Werewolf by Night",2022,"wb"],["gotghs","The Guardians of the Galaxy Holiday Special",2022,"gg"],["si","Secret Invasion",2023,"si"],["x97","X-Men '97",2024,"x"],["echo","Echo",2024,"ec"],["agatha","Agatha All Along",2024,"ag"],["ddba","Daredevil: Born Again",2025,"dd"],["fnsm","Your Friendly Neighborhood Spider-Man",2025,"sp"],["iron","Ironheart",2025,"ih"],["eow","Eyes of Wakanda",2025,"ew"],["mz","Marvel Zombies",2025,"mz"],["wm","Wonder Man",2026,"wm"]]],
+ ["Disney+ Series","tv","tv",[["wv","WandaVision",2021,"wv"],["fws","The Falcon and the Winter Soldier",2021,"ca"],["loki","Loki",2021,"lo"],["whatif","What If...?",2021,"wi"],["hawk","Hawkeye",2021,"hk"],["mk","Moon Knight",2022,"mk"],["msm","Ms. Marvel",2022,"mm"],["shulk","She-Hulk: Attorney at Law",2022,"sh"],["wbn","Werewolf by Night",2022,"wb"],["gotghs","The Guardians of the Galaxy Holiday Special",2022,"gg"],["si","Secret Invasion",2023,"si"],["x97","X-Men '97",2024,"x"],["echo","Echo",2024,"ec"],["agatha","Agatha All Along",2024,"ag"],["ddba","Daredevil: Born Again",2025,"dd"],["fnsm","Your Friendly Neighborhood Spider-Man",2025,"sp"],["iron","Ironheart",2025,"ih"],["eow","Eyes of Wakanda",2025,"ew"],["mz","Marvel Zombies",2025,"mz"],["wm","Wonder Man",2026,"wm"],["vq","VisionQuest",2026,"vq"]]],
  ["The X-Men Films","xm","xm",[["xm1","X-Men",2000,"x"],["xm2","X2",2003,"x"],["xm3","X-Men: The Last Stand",2006,"x"],["xo","X-Men Origins: Wolverine",2009,"wo"],["xfc","X-Men: First Class",2011,"x"],["wolv","The Wolverine",2013,"wo"],["xdofp","X-Men: Days of Future Past",2014,"x"],["dp1","Deadpool",2016,"dp"],["xapo","X-Men: Apocalypse",2016,"x"],["logan","Logan",2017,"wo"],["dp2","Deadpool 2",2018,"dp"],["xdp","Dark Phoenix",2019,"x"]]]
 ];
+const IMG={"im1":"0/02/Iron_Man_%282008_film%29_poster.jpg","hulk":"f/f0/The_Incredible_Hulk_%28film%29_poster.jpg","im2":"e/ed/Iron_Man_2_poster.jpg","thor1":"9/95/Thor_%28film%29_poster.jpg","cap1":"3/37/Captain_America_The_First_Avenger_poster.jpg","av1":"8/8a/The_Avengers_%282012_film%29_poster.jpg","im3":"1/19/Iron_Man_3_poster.jpg","thor2":"7/7f/Thor_The_Dark_World_poster.jpg","cap2":"9/9e/Captain_America_The_Winter_Soldier_poster.jpg","gotg1":"3/33/Guardians_of_the_Galaxy_%28film%29_poster.jpg","av2":"f/ff/Avengers_Age_of_Ultron_poster.jpg","ant1":"1/12/Ant-Man_%28film%29_poster.jpg","cap3":"5/53/Captain_America_Civil_War_poster.jpg","ds1":"a/a1/Doctor_Strange_%282016_film%29_poster.jpg","gotg2":"3/32/Guardians_of_the_Galaxy_Vol._2_poster.jpg","sm1":"f/f9/Spider-Man_Homecoming_poster.jpg","thor3":"7/7d/Thor_Ragnarok_poster.jpg","bp1":"d/d6/Black_Panther_%28film%29_poster.jpg","av3":"4/4d/Avengers_Infinity_War_poster.jpg","ant2":"2/2c/Ant-Man_and_the_Wasp_poster.jpg","cm1":"4/4e/Captain_Marvel_%28film%29_poster.jpg","av4":"0/0d/Avengers_Endgame_poster.jpg","sm2":"b/bd/Spider-Man_Far_From_Home_poster.jpg","bw":"e/e9/Black_Widow_%282021_film%29_poster.jpg","shang":"7/74/Shang-Chi_and_the_Legend_of_the_Ten_Rings_poster.jpeg","eter":"9/9b/Eternals_%28film%29_poster.jpeg","sm3":"0/00/Spider-Man_No_Way_Home_poster.jpg","ds2":"1/17/Doctor_Strange_in_the_Multiverse_of_Madness_poster.jpg","thor4":"8/88/Thor_Love_and_Thunder_poster.jpeg","bp2":"3/3b/Black_Panther_Wakanda_Forever_poster.jpg","ant3":"3/30/Ant-Man_and_the_Wasp_Quantumania_poster.jpg","gotg3":"7/74/Guardians_of_the_Galaxy_Vol._3_poster.jpg","marvels":"7/7a/The_Marvels_poster.jpg","dp3":"4/4c/Deadpool_%26_Wolverine_poster.jpg","cap4":"a/a4/Captain_America_Brave_New_World_poster.jpg","tbolts":"9/90/Thunderbolts%2A_poster.jpg","ff":"1/13/The_Fantastic_Four_First_Steps_poster.jpg","sm4":"9/9a/Spider-Man_Brand_New_Day_poster.jpg","wv":"L:2/20/WandaVision_logo.png","fws":"L:9/9a/The_Falcon_and_the_Winter_Soldier_logo.png","loki":"c/c9/Loki_season_1_poster.jpeg","whatif":"9/91/What_If...%3F_season_1_poster.jpeg","hawk":"L:7/7a/Hawkeye_%28miniseries%29_logo.png","mk":"L:a/a8/Moon_Knight_%28miniseries%29_logo.jpg","msm":"L:a/ac/Ms._Marvel_%28miniseries%29_logo.jpg","shulk":"L:3/32/She-Hulk_Attorney_at_Law_logo.jpg","wbn":"0/06/Werewolf_by_Night_%28TV_special%29_poster.jpg","gotghs":"e/e3/The_Guardians_of_the_Galaxy_Holiday_Special_poster.jpg","si":"L:9/91/Secret_Invasion_%28miniseries%29_logo.jpg","x97":"b/bf/X-Men_%2797_season_1_poster.jpg","echo":"L:9/99/Echo_%28miniseries%29_logo.jpg","agatha":"L:7/70/Agatha_All_Along_logo.jpg","ddba":"7/7d/Daredevil_Born_Again_season_1_poster.jpg","fnsm":"2/27/Your_Friendly_Neighborhood_Spider-Man_season_1.jpg","iron":"L:e/e9/Ironheart_%28miniseries%29_logo.png","eow":"L:f/fd/Eyes_of_Wakanda_logo.jpg","mz":"L:1/1a/Marvel_Zombies_%28TV_series%29_logo.png","vq":"L:d/d5/VisionQuest_logo.jpg","xm1":"8/81/X-MenfilmPoster.jpg","xm2":"3/3e/X2_poster.jpg","xm3":"1/13/X-Men_The_Last_Stand_2006_theatrical_poster.jpg","xo":"0/08/X-Men_Origins_Wolverine_theatrical_poster.jpg","xfc":"5/55/X-MenFirstClassMoviePoster.jpg","wolv":"7/74/The_Wolverine_posterUS.jpg","xdofp":"0/0c/X-Men_Days_of_Future_Past_poster.jpg","dp1":"2/23/Deadpool_%282016_poster%29.png","xapo":"0/04/X-Men_-_Apocalypse.jpg","logan":"3/37/Logan_2017_poster.jpg","dp2":"c/cf/Deadpool_2_poster.jpg","xdp":"9/9e/Dark_Phoenix_%28film%29.png"};
+const WIKI="https://upload.wikimedia.org/wikipedia/en/";
+const pic=id=>{const v=IMG[id];return v?{logo:v.startsWith("L:"),src:WIKI+v.replace(/^L:/,"")}:null};
 const KIND={movies:"Movie",tv:"Series",xm:"X-Men film"};
 const ALL=GROUPS.flatMap(g=>g[3].map(m=>({id:m[0],t:m[1],y:m[2],c:C[m[3]],g:g[1],k:g[2]})));
 const CATALOG=ALL.map(m=>[m.id,m.t,m.y,KIND[m.k]]);
@@ -269,7 +294,14 @@ const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L1
 const CHEV=d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d?'M6 3l5 5-5 5':'M10 3L5 8l5 5'}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const style=m=>`--c1:${m.c[0]};--c2:${m.c[1]}`;
 
-$("shelves").innerHTML=GROUPS.map(g=>`<section class="shelf" data-g="${g[1]}" data-k="${g[2]}"><div class="sh"><h2>${g[0]}</h2><span class="c"></span><div class="nav"><button data-dir="-1" aria-label="Scroll ${g[0]} left">${CHEV(0)}</button><button data-dir="1" aria-label="Scroll ${g[0]} right">${CHEV(1)}</button></div></div><div class="row">${g[3].map(r=>{const m=byId[r[0]];return `<button class="p" data-id="${m.id}" aria-pressed="false" aria-label="${esc(m.t)}, ${m.y}"><span class="art" style="${style(m)}"><span class="t">${esc(m.t)}</span><span class="y">${m.y}</span><i class="ck">${CHECK}</i><i class="bar"></i></span><span class="lab"><span class="w">Watched</span><span class="cr"></span></span></button>`}).join('')}</div></section>`).join('');
+function card(m,wide){
+  const i=pic(m.id),src=i&&esc(i.src);
+  const im=!i?'':(wide&&!i.logo?`<img class="blur" src="${src}" alt="" loading="lazy"><img class="fit" src="${src}" alt="" loading="lazy">`:`<img src="${src}" alt="" loading="lazy" decoding="async">`);
+  return `<button class="p" data-id="${m.id}" aria-pressed="false" aria-label="${esc(m.t)}, ${m.y}"><span class="art${i?' has':''}" style="${style(m)}">${im}<span class="t">${esc(m.t)}</span><span class="y">${m.y}</span><i class="ck">${CHECK}</i><i class="bar"></i></span><span class="lab"><span class="nm">${esc(m.t)}</span><span class="sub"><span>${m.y}</span><span class="w">Watched</span><span class="cr"></span></span></span></button>`;
+}
+$("shelves").innerHTML=GROUPS.map(g=>`<section class="shelf" data-g="${g[1]}" data-k="${g[2]}"><div class="sh"><h2>${g[0]}</h2><span class="c"></span><div class="nav"><button data-dir="-1" aria-label="Scroll ${g[0]} left">${CHEV(0)}</button><button data-dir="1" aria-label="Scroll ${g[0]} right">${CHEV(1)}</button></div></div><div class="row${g[2]=="tv"?" wide":""}">${g[3].map(r=>card(byId[r[0]],g[2]=="tv")).join('')}</div></section>`).join('');
+// if an image fails, fall back to the coloured title card
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!="IMG")return;const a=t.closest('.art');if(a){a.classList.remove('has');a.querySelectorAll('img').forEach(x=>x.remove())}else t.hidden=true},true);
 const posters=[...document.querySelectorAll('.p')];
 const shelves=[...document.querySelectorAll('.shelf')];
 
@@ -301,12 +333,16 @@ function update(){
 
 function renderNext(){
   const m=ORDERED.find(m=>!seen.has(m.id))||ALL.find(m=>!seen.has(m.id));
-  const hero=$("hero");
-  if(!m){hero.style.cssText="--c1:#0f2a17;--c2:#30d158";$("next").innerHTML=`<small>Up next</small><div class="card"><div class="art" style="--c1:#0f2a17;--c2:#30d158"><b>Avengers: Doomsday</b></div><div class="meta"><span>You're all caught up.</span></div></div>`;return}
+  const hero=$("hero"),bd=$("bd");
+  if(!m){bd.hidden=true;hero.style.cssText="--c1:#0f2a17;--c2:#30d158";$("next").dataset.id="";$("next").innerHTML=`<small>Up next</small><div class="card"><div class="art" style="--c1:#0f2a17;--c2:#30d158"><b>Avengers: Doomsday</b></div><div class="meta"><span>You're all caught up.</span></div></div>`;return}
   hero.style.cssText=style(m);
   if($("next").dataset.id===m.id)return;
   $("next").dataset.id=m.id;
-  $("next").innerHTML=`<small>Up next</small><div class="card"><div class="art" style="${style(m)}"><b>${esc(m.t)}</b></div><div class="meta"><span>${m.y} · ${KIND[m.k]}</span><button class="btn pri" id="nextbtn" style="min-height:38px;padding:6px 16px;font-size:14px">Mark watched</button></div></div>`;
+  const i=pic(m.id),btn=`<button class="btn pri" id="nextbtn" style="min-height:38px;padding:6px 16px;font-size:14px">Mark watched</button>`;
+  if(i&&!i.logo){bd.src=i.src;bd.hidden=false}else bd.hidden=true;
+  $("next").innerHTML=`<small>Up next</small>`+(i&&!i.logo
+    ?`<div class="card duo"><img src="${esc(i.src)}" alt=""><div class="ni"><b>${esc(m.t)}</b><span>${m.y} · ${KIND[m.k]}</span>${btn}</div></div>`
+    :`<div class="card"><div class="art" style="${style(m)}">${i?`<img src="${esc(i.src)}" alt="">`:`<b>${esc(m.t)}</b>`}</div><div class="meta"><span>${esc(m.t)} · ${m.y}</span>${btn}</div></div>`);
 }
 $("next").addEventListener('click',e=>{if(e.target.id=="nextbtn"){seen.add($("next").dataset.id);changed()}});
 
