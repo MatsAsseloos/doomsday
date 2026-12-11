@@ -23,7 +23,7 @@ For avatars: own photo upload (rejected), **pick from Marvel characters (chosen)
 - Tap a phase title to fold or unfold it. Phases you've fully watched start folded when the page loads (they don't fold while you're ticking, so nothing jumps away under your finger).
 
 **Character avatars**
-- About 28 characters: the original six Avengers plus iconic ones (Spider-Man, Black Panther, Doctor Strange, Scarlet Witch, Vision, Captain Marvel, Ant-Man, Wasp, Falcon, Winter Soldier, Star-Lord, Gamora, Groot, Rocket, Loki, Thanos, Deadpool, Wolverine, Shang-Chi, Ms. Marvel, Moon Knight, Nick Fury). The list is easy to change later.
+- About 28 characters: the original six Avengers plus iconic ones (Spider-Man, Black Panther, Doctor Strange, Scarlet Witch, Vision, Captain Marvel, Ant-Man, Wasp, Falcon, Winter Soldier, Star-Lord, Gamora, Groot, Rocket, Loki, Thanos, Deadpool, Wolverine, Shang-Chi, Ms. Marvel, Moon Knight, Nick Fury, Doctor Doom). The list is easy to change later.
 - Images: the character's picture from their Wikipedia article, hotlinked like the posters, cropped to a circle. If one fails to load, the coloured letter shows instead.
 - Tap your own round avatar (top right) → menu with "Change picture" and "Switch profile". "Change picture" opens a grid of characters.
 - **Builder's call:** each character can belong to one person only (first come, first served). Taken ones show who has them and can't be picked. Mats's "Manage profiles" can clear someone's picture.
