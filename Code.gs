@@ -6,13 +6,15 @@
 // The profile named ADMIN (with its own PIN) can rename and delete profiles and reset PINs.
 //
 // Tabs it keeps:
-//   "Data"       one row per profile (name, last update, ticked ids, id, PIN hash). Don't edit the id/pin columns.
+//   "Data"       one row per profile (name, last update, ticked ids, id, PIN hash, picture). Don't edit the id/pin columns.
 //   "Crew table" titles down the side, friends across the top, a check for each title seen.
 
 const ADMIN = 'Mats';
 const RAW = 'Data';
 const TABLE = 'Crew table';
-const HEAD = ['name', 'updated', 'seen', 'id', 'pin'];
+const HEAD = ['name', 'updated', 'seen', 'id', 'pin', 'pic'];
+// Characters people can pick as their picture (same ids as CHARS in index.html).
+const CHARS = ['ironman', 'cap', 'thor', 'hulk', 'widow', 'hawkeye', 'spidey', 'panther', 'strange', 'wanda', 'vision', 'marvel', 'antman', 'wasp', 'falcon', 'bucky', 'starlord', 'gamora', 'groot', 'rocket', 'loki', 'thanos', 'deadpool', 'wolverine', 'shangchi', 'msmarvel', 'moonknight', 'fury', 'doom'];
 
 function doGet() {
   return json({ ok: true, admin: ADMIN, people: readPeople() });
@@ -56,7 +58,7 @@ function handle(d, rows) {
     if (!/^\d{4,8}$/.test(pin)) return { ok: false, error: 'pin' };
     if (byName(name)) return { ok: false, error: 'taken' };
     const id = Utilities.getUuid().slice(0, 12);
-    writeRow(null, [name, new Date(), cleanSeen(d.seen).join(','), id, hash(id, pin)]);
+    writeRow(null, [name, new Date(), cleanSeen(d.seen).join(','), id, hash(id, pin), '']);
     return { ok: true, dirty: true, id: id, name: name, seen: cleanSeen(d.seen) };
   }
 
@@ -65,7 +67,7 @@ function handle(d, rows) {
     if (!r) return { ok: false, error: 'gone' };
     if (!/^\d{4,8}$/.test(pin)) return { ok: false, error: 'pin' };
     if (!r.pin) { // old profile or reset PIN: the first PIN typed becomes the PIN
-      writeRow(r.row, [r.name, new Date(), r.seen.join(','), r.id, hash(r.id, pin)]);
+      writeRow(r.row, [r.name, new Date(), r.seen.join(','), r.id, hash(r.id, pin), r.pic]);
     } else if (r.pin !== hash(r.id, pin)) {
       return { ok: false, error: 'wrong' };
     }
@@ -79,8 +81,16 @@ function handle(d, rows) {
 
   if (d.action === 'save') {
     const seen = cleanSeen(d.seen);
-    writeRow(me.row, [me.name, new Date(), seen.join(','), me.id, me.pin]);
+    writeRow(me.row, [me.name, new Date(), seen.join(','), me.id, me.pin, me.pic]);
     return { ok: true, dirty: true, name: me.name };
+  }
+
+  if (d.action === 'avatar') {
+    const pic = String(d.pic || '');
+    if (pic && CHARS.indexOf(pic) < 0) return { ok: false, error: 'pic' };
+    if (pic && rows.some(r => r.pic === pic && r.id !== me.id)) return { ok: false, error: 'taken' };
+    writeRow(me.row, [me.name, me.updated, me.seen.join(','), me.id, me.pin, pic]);
+    return { ok: true, name: me.name };
   }
 
   // admin actions
@@ -96,11 +106,15 @@ function handle(d, rows) {
     if (name.replace(/^'/, '').toLowerCase() === ADMIN.toLowerCase()) return { ok: false, error: 'taken' };
     const other = byName(name);
     if (other && other.id !== t.id) return { ok: false, error: 'taken' };
-    writeRow(t.row, [name, t.updated, t.seen.join(','), t.id, t.pin]);
+    writeRow(t.row, [name, t.updated, t.seen.join(','), t.id, t.pin, t.pic]);
     return { ok: true, dirty: true, name: me.name };
   }
   if (d.action === 'resetpin') {
-    writeRow(t.row, [t.name, t.updated, t.seen.join(','), t.id, '']);
+    writeRow(t.row, [t.name, t.updated, t.seen.join(','), t.id, '', t.pic]);
+    return { ok: true, name: me.name };
+  }
+  if (d.action === 'clearpic') {
+    writeRow(t.row, [t.name, t.updated, t.seen.join(','), t.id, t.pin, '']);
     return { ok: true, name: me.name };
   }
   if (d.action === 'delete') {
@@ -115,7 +129,7 @@ function sheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(RAW);
   if (!sh) { sh = ss.insertSheet(RAW); sh.appendRow(HEAD); }
-  if (sh.getRange(1, 4).getValue() !== 'id') sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
+  if (sh.getRange(1, 6).getValue() !== 'pic') sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
   return sh;
 }
 
@@ -129,7 +143,7 @@ function loadRows() {
     if (!String(v[0]).trim()) return;
     let id = String(v[3] || '');
     if (!id) { id = Utilities.getUuid().slice(0, 12); sh.getRange(i + 2, 4).setValue(id); }
-    out.push({ row: i + 2, name: String(v[0]).replace(/^'/, ''), updated: v[1], seen: String(v[2] || '').split(',').filter(Boolean), id: id, pin: String(v[4] || '') });
+    out.push({ row: i + 2, name: String(v[0]).replace(/^'/, ''), updated: v[1], seen: String(v[2] || '').split(',').filter(Boolean), id: id, pin: String(v[4] || ''), pic: String(v[5] || '') });
   });
   return out;
 }
@@ -142,7 +156,7 @@ function writeRow(row, vals) {
 }
 
 function readPeople() {
-  return loadRows().map(r => ({ id: r.id, name: r.name, seen: r.seen }));
+  return loadRows().map(r => ({ id: r.id, name: r.name, seen: r.seen, pic: r.pic }));
 }
 
 function hash(id, pin) {
