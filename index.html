@@ -227,6 +227,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 20px 50px}
       <div class="acts">
         <button class="btn pri" id="copy">Copy my list</button>
         <button class="btn" id="reset">Start over</button>
+        <button class="btn" id="manage2" hidden>Manage profiles</button>
       </div>
       <div class="sync" id="sync"></div>
     </div>
@@ -429,7 +430,7 @@ function renderCrew(){
   if(!SYNC_URL)return;
   $("crewtab").hidden=false;
   $("crew").hidden=!(tab=="all"||tab=="crew");
-  $("manage").hidden=!isAdmin();
+  $("manage").hidden=$("manage2").hidden=!isAdmin();
   const total=ALL.length;
   const list=crew.map(p=>({...p,n:[...p.seen].filter(i=>byId[i]).length})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
   $("faces").innerHTML=list.length?list.map(p=>{const f=p.n/total;return `<div class="face"><div class="r"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="35" stroke="rgba(255,255,255,.12)"/><circle cx="38" cy="38" r="35" stroke="${isMe(p)?'#30d158':'#fff'}" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="${219.9*(1-f)}"/></svg><span class="av" style="${avStyle(p.name)}">${initial(p.name)}</span></div><b>${esc(p.name)}${isMe(p)?' (you)':''}</b><span>${Math.round(f*100)}% · ${p.n}</span></div>`}).join(''):`<p class="empty">${loaded?"Nobody yet. Pick a profile and start tapping.":"Loading the crew…"}</p>`;
@@ -548,7 +549,8 @@ function renderAdmin(){
     ?`<div class="arow"><b>${esc(p.name)}</b><span class="dim">(you)</span></div>`
     :`<div class="arow" data-id="${esc(p.id)}"><input value="${esc(p.name)}" maxlength="24" aria-label="Name for ${esc(p.name)}"><button class="btn" data-a="rename">Rename</button><button class="btn" data-a="resetpin">Reset PIN</button><button class="btn red" data-a="delete">Delete</button></div>`).join('')||'<p class="dim">No profiles yet.</p>';
 }
-$("manage").addEventListener('click',()=>{$("admerr").textContent="";renderAdmin();$("adm").classList.add('on');$("admclose").focus()});
+const openAdmin=()=>{$("admerr").textContent="";renderAdmin();$("adm").classList.add('on');$("admclose").focus()};
+$("manage").addEventListener('click',openAdmin);$("manage2").addEventListener('click',openAdmin);
 $("admclose").addEventListener('click',()=>$("adm").classList.remove('on'));
 $("adm").addEventListener('keydown',e=>{if(e.key=="Escape")$("adm").classList.remove('on')});
 $("admlist").addEventListener('click',async e=>{
