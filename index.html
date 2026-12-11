@@ -601,7 +601,9 @@ async function pickChar(pic){
   $("cherr").textContent="";
   try{
     const d=await api({action:"avatar",id:myId,pin:myPin,pic});
-    if(!d.ok){$("cherr").textContent=d.error=="taken"?"Someone just took that one.":ERR[d.error]||ERR["bad request"];if(d.error=="wrong"||d.error=="gone"){$("chd").classList.remove('on');logout(ERR[d.error])}else{await pull();renderChars()}return}
+    if(!d.ok){$("cherr").textContent=d.error=="taken"?"Someone just took that one.":ERR[d.error]||ERR["bad request"];// "gone" only logs out if the profile is really missing from the sheet (an older script can answer "gone" by mistake)
+      if(d.error=="gone"){try{const g=await (await fetch(SYNC_URL)).json();if(g.people.some(p=>String(p.id)===myId))d.error="bad request"}catch(e){d.error="bad request"}}
+      if(d.error=="wrong"||d.error=="gone"){$("chd").classList.remove('on');logout(ERR[d.error])}else{$("cherr").textContent=d.error=="taken"?"Someone just took that one.":ERR[d.error]||ERR["bad request"];await pull();renderChars()}return}
     renderChars();$("chd").classList.remove('on');
   }catch(e){$("cherr").textContent="Couldn't reach the sheet. Try again."}
 }
